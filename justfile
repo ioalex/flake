@@ -42,17 +42,14 @@ _rebuild mode target:
       echo "Run this on atlas or mbp, or use: just eval"
       exit 1
     fi
-    if command -v nh >/dev/null; then
-      # Pass `.` even when NH_FLAKE is set, so this works from the repo.
-      if [[ "$mode" == dry ]]; then
-        nh "$app" switch --dry -H "$target" .
-      else
-        nh "$app" switch -H "$target" .
-      fi
-    elif [[ "$app" == darwin ]]; then
-      sudo "$(command -v darwin-rebuild)" "$([[ "$mode" == dry ]] && echo build || echo switch)" --flake ".#$target"
+    # Use the installed nh, or run it from nixpkgs on a fresh machine.
+    nh=(nh)
+    command -v nh >/dev/null || nh=(nix run nixpkgs#nh --)
+    # Pass `.` even when NH_FLAKE is set, so this works from the repo.
+    if [[ "$mode" == dry ]]; then
+      "${nh[@]}" "$app" switch --dry -H "$target" .
     else
-      sudo nixos-rebuild "$([[ "$mode" == dry ]] && echo build || echo switch)" --flake ".#$target"
+      "${nh[@]}" "$app" switch -H "$target" .
     fi
 
 # Update all flake inputs, show what changed, preview the rebuild
@@ -97,13 +94,9 @@ eval:
 gc:
     #!/usr/bin/env bash
     set -euo pipefail
-    if command -v nh >/dev/null; then
-      nh clean all --ask --keep 3 --keep-since 3d --optimise
-    else
-      "$(command -v nix-collect-garbage)" --delete-older-than 3d
-      sudo "$(command -v nix-collect-garbage)" --delete-older-than 3d
-      sudo "$(command -v nix-store)" --optimise
-    fi
+    nh=(nh)
+    command -v nh >/dev/null || nh=(nix run nixpkgs#nh --)
+    "${nh[@]}" clean all --ask --keep 3 --keep-since 3d --optimise
 
 # Format the tree (treefmt, including just and nix)
 [group("nix")]
