@@ -139,6 +139,10 @@
         systems.follows = "systems";
       };
     };
+    spoons = {
+      url = "github:Hammerspoon/Spoons";
+      flake = false;
+    };
     stylix = {
       url = "github:nix-community/stylix";
       inputs = {
