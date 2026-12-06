@@ -83,6 +83,7 @@ in
         autoUpdate = false;
         upgrade = true;
         cleanup = "zap";
+        extraFlags = [ "--verbose" ];
       };
       taps = map (tap: {
         name = toBrewTap tap;

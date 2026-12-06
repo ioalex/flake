@@ -3,7 +3,7 @@
     { lib, pkgs, ... }:
     let
       aerospaceBin = lib.getExe pkgs.aerospace;
-
+      app = appId: { app-id = appId; };
       pipSticky = pkgs.writeShellScript "aerospace-pip-sticky" ''
         current_workspace="$(${aerospaceBin} list-workspaces --focused)"
         ${aerospaceBin} list-windows --all \
@@ -15,8 +15,6 @@
               fi
             done
       '';
-
-      app = appId: "test %{app-bundle-id} = ${appId}";
     in
     {
       programs.aerospace = {
@@ -132,7 +130,9 @@
 
           on-window-detected = [
             {
-              "if" = "${app "app.zen-browser.zen"} && test %{window-title} ~= Picture-in-Picture";
+              "if" = (app "app.zen-browser.zen") // {
+                window-title-regex-substring = "Picture-in-Picture";
+              };
               run = [
                 "layout tiling"
                 "move-node-to-workspace 1"
@@ -165,11 +165,15 @@
               ];
             }
             {
-              "if" = "${app "com.apple.systempreferences"} || ${app "com.apple.SystemSettings"}";
+              "if" = app "com.apple.systempreferences";
               run = "layout floating";
             }
             {
-              "if" = "test %{window-title} ~= Preferences";
+              "if" = app "com.apple.SystemSettings";
+              run = "layout floating";
+            }
+            {
+              "if".window-title-regex-substring = "Preferences";
               run = "layout floating";
             }
             {

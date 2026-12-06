@@ -1,4 +1,4 @@
-{ den, config, ... }:
+{ config, den, ... }:
 let
   inherit (config) vars;
 in
@@ -61,7 +61,12 @@ in
     # zinit runs compinit once (zicompinit) - skip the extra system-wide one
     provides.to-hosts = {
       nixos.programs.zsh.enableGlobalCompInit = false;
-      darwin.programs.zsh.enableGlobalCompInit = false;
+
+      # login shell is /run/current-system/sw/bin/zsh on macos
+      darwin.programs.zsh = {
+        enable = true;
+        enableGlobalCompInit = false;
+      };
     };
   };
 }
