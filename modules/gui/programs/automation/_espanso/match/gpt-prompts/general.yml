@@ -1,0 +1,26 @@
+matches:
+  - trigger: ":summ"
+    replace: |
+      {{output}}
+
+      {{clipboard}}
+    vars:
+      - name: "output"
+        type: choice
+        params:
+          values:
+            - |-
+              Summarise the following text, identifying the five most critical points and supporting evidence:
+              $|$
+            - |-
+              Summarize the following text in Hemingway Level 3 English, highlighting the main arguments and supporting evidence:
+              $|$
+            - |-
+              Create five thought-provoking questions based on the following text:
+              $|$
+            - |-
+              TL;DR:
+              $|$
+            - ""
+      - name: "clipboard"
+        type: "clipboard"

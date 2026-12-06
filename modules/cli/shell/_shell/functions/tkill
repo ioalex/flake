@@ -1,0 +1,15 @@
+# shellcheck shell=bash
+
+# Kill a tmux session: the one named in $1, otherwise one picked via fzf.
+tkill() {
+  local s sessions
+  if [[ $# -gt 0 ]]; then
+    s="$1"
+  else
+    sessions="$(tmux ls -F '#S' 2>/dev/null)" || return 1
+    [[ -n "$sessions" ]] || return 1
+    s="$(printf '%s\n' "$sessions" | fzf)" || return 1
+  fi
+  [[ -n "$s" ]] || return 1
+  tmux kill-session -t "$s"
+}

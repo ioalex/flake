@@ -1,0 +1,3 @@
+# shellcheck shell=bash
+
+alias atlas="ssh alex-atlas -t /home/alex/.local/scripts/ta"

@@ -1,0 +1,82 @@
+matches:
+  - trigger: ";mdl"
+    replace: "[$|$]({{paste}})"
+    label: "[MD] Markdown Link (Anchor Text)"
+
+  - trigger: "[)"
+    replace: "[$|$]({{paste}})"
+    label: "[MD] Markdown Link (Anchor Text)"
+
+  - trigger: "]("
+    replace: "]({{paste}})"
+    label: "[MD] Markdown Link (Autoomplete)"
+
+  - trigger: ";htmll"
+    replace: '<a href="{{paste}}" />$|$</a>'
+    label: "[MD] Markdown/HTML Link"
+
+  - triggers: [";//"]
+    replace: "<!--- $|$ --->"
+    label: "[MD] Markdown/HTML Comment"
+
+  - triggers: [";==1"]
+    replace: "*==$|$==*"
+    label: "[MD] Highlight 1"
+
+  - triggers: [";==2"]
+    replace: "**==$|$==**"
+    label: "[MD] Highlight 2"
+
+  - triggers: [";==3"]
+    replace: "***==$|$==***"
+    label: "[MD] Highlight 3"
+
+  - trigger: "*["
+    replace: "* [ ] $|$"
+    label: "[MD] Markdown Task (*)"
+
+  - trigger: "**["
+    replace: "* [ ] $|$\n* [ ] "
+    label: "[MD] Markdown Tasks (*)"
+
+  - trigger: "-["
+    replace: "- [ ] $|$"
+    label: "[MD] Markdown Task (-)"
+
+  - trigger: "--["
+    replace: "- [ ] $|$\n- [ ] "
+    label: "[MD] Markdown Tasks (-)"
+
+  - trigger: ";;ta"
+    replace: "* [ ] $|$"
+    label: "[MD] Markdown Task (*)"
+
+  - trigger: ";;c"
+    replace: "`$|$`"
+    label: "[MD] Markdown Inline Code"
+
+  - trigger: ";bq"
+    replace: "> $|$\n> -- {{paste}}\n\n"
+    label: "[MD] Markdown Blockquotes"
+
+  - triggers: [";adm", ";callout"]
+    form: |
+      > [![[admtype]]]+ [[title]]
+      > $|$
+    form_fields:
+      admtype:
+        type: list
+        values:
+          - "note"
+          - "abstract"
+          - "info"
+          - "important"
+          - "success"
+          - "question"
+          - "warning"
+          - "failure"
+          - "error"
+          - "bug"
+          - "example"
+          - "quote"
+    label: "[MD] Admonition Callouts"

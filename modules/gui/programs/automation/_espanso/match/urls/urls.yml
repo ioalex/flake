@@ -1,0 +1,38 @@
+matches:
+  - trigger: "//drive"
+    force_clipboard: true
+    replace: "https://drive.google.com/drive/u/0/my-drive"
+    label: "[Links] Google Drive"
+
+  - trigger: "//gm"
+    force_clipboard: true
+    replace: "https://mail.google.com/mail/u/0/"
+    label: "[Links] Gmail"
+
+  - trigger: "//yt"
+    force_clipboard: true
+    replace: "https://www.youtube.com/feed/playlists"
+    label: "[Links] YouTube"
+
+  - trigger: "//rt"
+    force_clipboard: true
+    replace: "https://reddit.com"
+    label: "[Links] Reddit"
+
+  - trigger: "//website"
+    force_clipboard: true
+    replace: "{{website}}"
+    label: "[Links] Website"
+
+  - trigger: "//github"
+    force_clipboard: true
+    replace: "{{github_url}}"
+    label: "[Links] GitHub"
+
+  - trigger: "//am"
+    replace: "https://amazon.com.au"
+    label: "[Links] Amazon"
+
+  - trigger: "//eb"
+    replace: "https://ebay.com.au"
+    label: "[Links] eBay"

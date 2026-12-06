@@ -1,0 +1,50 @@
+# shellcheck shell=bash
+# shellcheck disable=SC1090
+#
+# ~/.config/bash/bashrc (sourced by ~/.bash_profile)
+#
+
+# If not running interactively, don't do anything
+case $- in
+    *i*) ;;
+      *) return;;
+esac
+
+SHELL_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/shell"
+BASH_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/bash"
+
+if [[ -z ${_DEN_SHELL_ENV:-} ]]; then
+  for file in "$SHELL_CONFIG"/*.env; do
+    # shellcheck source=/dev/null
+    [[ -f "$file" ]] && source "$file"
+  done
+  _DEN_SHELL_ENV=1
+fi
+
+for file in "$SHELL_CONFIG"/aliasrc "$SHELL_CONFIG"/alias-*; do
+  # shellcheck source=/dev/null
+  [[ -f "$file" ]] && source "$file"
+done
+
+if [[ -d "$SHELL_CONFIG/functions" ]]; then
+  for file in "$SHELL_CONFIG/functions"/*; do
+    name="${file##*/}"
+    [[ -f "$file" && "$name" =~ ^[A-Za-z0-9_-]+$ ]] || continue
+    eval "$name() {
+$(<"$file")
+}"
+  done
+  unset file name
+fi
+
+shopt -s globstar nullglob
+for file in "$BASH_CONFIG"/extras/**/*.bash; do
+  source "$file"
+done
+shopt -u nullglob
+unset file
+
+# Ignore simple spelling mistakes in the cd command
+shopt -s cdspell
+
+command -v zoxide >/dev/null && eval "$(zoxide init bash)"

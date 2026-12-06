@@ -1,0 +1,6 @@
+# shellcheck shell=bash
+
+wup() {
+  cd "$PROJECTS/Personal/www" || exit
+  pnpm dev
+}

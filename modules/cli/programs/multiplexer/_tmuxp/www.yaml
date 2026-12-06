@@ -1,0 +1,18 @@
+session_name: www
+start_directory: ~/Projects/www/
+windows:
+  - window_name: 
+    focus: true
+    panes:
+      - "nvim ."
+  - window_name: 
+    layout: main-horizontal
+    panes:
+      - shell_command: "pnpm turbo --filter @dot/web dev"
+  - window_name: 󰊢
+    layout: main-horizontal
+    panes:
+      - shell_command: "gitui"
+  - window_name: 
+    panes:
+      - shell_command: "fastfetch"

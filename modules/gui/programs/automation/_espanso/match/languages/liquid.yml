@@ -1,0 +1,11 @@
+matches:
+  - trigger: ";lc"
+    replace: |
+      {% comment %}
+      $|$
+      {% endcomment %}
+
+  - trigger: ";li"
+    replace: |
+      {% if $|$ %}
+      {% endif %}

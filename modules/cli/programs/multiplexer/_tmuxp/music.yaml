@@ -1,0 +1,12 @@
+session_name: 󰗅
+start_directory: ~/Music
+windows:
+  - window_name: 
+    panes:
+      - shell_command: "spotify_player"
+  - window_name: 󰲸
+    panes:
+      - shell_command: "rmpc"
+  - window_name: 󰺢
+    panes:
+      - shell_command: "cava"

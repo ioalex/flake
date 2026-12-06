@@ -1,0 +1,10 @@
+session_name: zen 󱐋
+start_directory: ${HOME}
+windows:
+  - window_name: 
+    focus: "true"
+    panes:
+      - shell_command: "clear"
+  - window_name: 
+    panes:
+      - shell_command: "clear; fastfetch"

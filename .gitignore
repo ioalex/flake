@@ -1,0 +1,25 @@
+# nix / direnv outputs
+.direnv/
+.pre-commit-config.yaml
+result
+result-*
+
+# age keys never go in the repo
+*.agekey
+keys.txt
+
+# personal email addresses (espanso)
+modules/gui/programs/automation/_espanso/_sensitive.yml
+
+# Hammerspoon Spoons (downloaded at runtime by SpoonInstall)
+modules/gui/programs/automation/_hammerspoon/Spoons/
+
+# tmux plugins (TPM clones them at runtime into the live ~/.config/tmux)
+modules/cli/programs/multiplexer/_tmux/plugins/
+
+# zsh writes its completion dump into the live ZDOTDIR
+modules/cli/shell/_zsh/.zcompdump*
+
+# Syncthing conflict copies
+.sync-conflict-*
+*.sync-conflict-*

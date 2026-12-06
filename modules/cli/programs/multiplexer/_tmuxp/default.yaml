@@ -1,0 +1,12 @@
+session_name: ${SESSION_NAME} 
+start_directory: ~/Projects/${SESSION_NAME}
+windows:
+  - window_name: 
+    panes:
+      - shell_command: "nvim"
+  - window_name: 󰊢
+    panes:
+      - shell_command: "gitui"
+  - window_name: 
+    panes:
+      - shell_command: "fastfetch"

@@ -1,0 +1,23 @@
+session_name: server 
+start_directory: /srv/docker/server
+windows:
+  - window_name: 
+    focus: true
+    layout: even-vertical
+    panes:
+      - shell_command: "dtop"
+      - shell_command: "dockcheck -r"
+  - window_name: 󰇥
+    panes:
+      - shell_command: "ducker"
+  - window_name: 
+    layout: even-vertical
+    panes:
+      - shell_command: "journalctl -f -u docker -o json | lnav"
+      - shell_command: "docker compose logs -f --tail=50"
+  - window_name: 󰘚
+    panes:
+      - shell_command: "watch -n2 rocm-smi"
+  - window_name: 
+    panes:
+      - shell_command: "fastfetch"

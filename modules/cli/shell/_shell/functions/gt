@@ -1,0 +1,11 @@
+# shellcheck shell=bash
+
+# Based on gcl
+
+# Clone git repositories recursively, cd and then launch tmux session.
+
+gt() {
+    hub clone --recursive "$@"
+    cd -- "${${${@: -1}##*/}%*.git}" || return
+    tat
+}

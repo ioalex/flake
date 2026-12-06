@@ -1,0 +1,12 @@
+session_name: dots
+start_directory: ~/dots/
+windows:
+  - window_name: 
+    panes:
+      - shell_command: "nvim ."
+  - window_name: 󰊢
+    panes:
+      - shell_command: "gitui"
+  - window_name: 
+    panes:
+      - shell_command: "fastfetch"

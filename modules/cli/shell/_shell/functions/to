@@ -1,0 +1,8 @@
+# shellcheck shell=bash
+
+# Create a file and open it.
+
+to() {
+  touch "$1"
+  /usr/sbin/xdg-open "$1"
+}

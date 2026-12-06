@@ -1,0 +1,209 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2139
+
+# zsh global aliases (`alias -g`) and nocorrect wrappers live in
+# aliasrc-zsh, sourced only by zsh (the `alias*` glob in _zsh/.zshrc).
+# bash sources this file only.
+
+[ -x "$(command -v nvim)" ] && alias vim="nvim" && alias vimdiff="nvim -d"
+
+# Verbosity and settings that you pretty much just always are going to want.
+# zsh nocorrect wrappers for these live in aliasrc-zsh (sourced after this).
+alias \
+  cp="cp -iv" \
+  mv="mv -iv" \
+  mkdir="mkdir -pv" \
+  ln="ln -iv" \
+  type="type -a" \
+  dir="dir --color=auto" \
+  diff="diff --color=auto" \
+  ddgr="ddgr --colorize=auto" \
+  bc="bc -ql" \
+  mount="mount | column -t" \
+  jobs="jobs -l" \
+  chown="chown -v --preserve-root" \
+  chmod="chmod -v --preserve-root" \
+  chgrp="chgrp -v --preserve-root" \
+  uptime="uptime -p" \
+  watch="watch -cdt" \
+  rsync="rsync -v" \
+  wget='wget -c --hsts-file="$XDG_CACHE_HOME/wget-hsts"' \
+  gpg="gpg --homedir ${XDG_DATA_HOME:="$HOME/.local/share"}/gnupg" \
+  svn='svn --config-dir "$XDG_CONFIG_HOME"/subversion'
+
+# Colourise commands with grc
+if [ -f /usr/bin/grc ] || [ -f /usr/sbin/grc ] || [ -f /opt/homebrew/bin/grc ]; then
+  alias \
+    last="grc last" \
+    make="grc make" \
+    gcc="grc gcc" \
+    tail="grc tail" \
+    head="grc head"
+fi
+
+# These common commands are just too long! Abbreviate them.
+alias \
+  d="dirs -v" \
+  c=clear \
+  mkd=mkdir \
+  rmd="rmdir" \
+  cpv='rsync -ah --info=progress2' \
+  :q=exit \
+  ddg=ddgr \
+  v="$EDITOR" \
+  vi="$EDITOR" \
+  code="$CODEEDITOR" \
+  vscode="$CODEEDITOR" \
+  elist="export -p | bat" \
+  now='date +"%T"' \
+  nowdate='date +"%d/%m/%Y"' \
+  sha="shasum -a 256 " \
+  ping="ping -c 5" \
+  myip="curl http://ipecho.net/plain; echo" \
+  wttr="curl -4 wttr.in/melbourne" \
+  sc="exec zsh -l" \
+  reload!=sc \
+  fk="sudo !!" \
+  zu="zinit self-update; zinit update --parallel" \
+  zc="_evalcache_clear" \
+  ea="$EDITOR $XDG_CONFIG_HOME/shell/aliasrc; source $XDG_CONFIG_HOME/shell/aliasrc" \
+  ef="$EDITOR $XDG_CONFIG_HOME/shell/functions; source $XDG_CONFIG_HOME/shell/functions/*" \
+  pip=pip3 \
+  ytd="yt-dlp" \
+  ani-cli="ani-cli -q best" \
+  ani="ani-cli" \
+  hm="home-manager"
+
+_fzf_cmd="fzf --extended --layout=reverse --border --preview 'bat --style=numbers --color=always --line-range :500 {}'"
+alias \
+  co="$_fzf_cmd | xargs -r $CODEEDITOR" \
+  nv="$_fzf_cmd | xargs -r $EDITOR"
+
+# For commands that are too ambiguous or for ease of remembering
+alias \
+  mnt="\mount | \grep -E ^/dev | column -t" \
+  path='echo $PATH | \tr ":" "\n"' \
+  wtf=apropos
+
+# Commands I keep typing incorrectly
+alias sl=ls
+
+# Replace applications for common commands
+alias \
+  cat=bat \
+  less=zless \
+  pls=sudo \
+  rn=rename \
+  find=fd \
+  du="sudo dust" \
+  ncdu=du \
+  df=duf \
+  top=htop \
+  ps=procs \
+  grep="rg" \
+  egrep="\grep --color=auto" \
+  fgrep="fgrep --color=auto"
+
+command -v curlie &>/dev/null && alias curl=curlie
+
+# Navigation
+alias \
+  ..="cd ..; ls" \
+  ...="cd ../..; ls" \
+  ....="cd ../../..; ls" \
+  cd..='..' \
+  cd...='...' \
+  cd....='....' \
+  cg=cd-gitroot
+
+if command -v eza > /dev/null 2>&1; then
+  # shellcheck disable=SC2262
+  alias \
+    ls="eza -a -F --icons=auto --color=auto --group-directories-first --git" \
+    ld="eza -F --icons=auto --color=auto --group-directories-first --git" \
+    la="eza -al -F --icons=auto --color=auto --group-directories-first --git" \
+    ll="eza -al -F --icons=auto --color=auto --group-directories-first --git" \
+    lt="\ls --human-readable --size -1 -S --classify -a --color=auto" \
+    l.='eza -a | egrep "^\."' \
+    lsinfo="eza -abghHliS" \
+    tree="eza --icons=auto --tree"
+else
+  if ls --color > /dev/null 2>&1; then
+    # GNU `ls`
+    export colorflag="--color"
+    alias \
+      ls="ls -hN --color=auto --group-directories-first" \
+      la="ls -A" \
+      l="ls -CF" \
+      ll="ls -alF"
+  else
+    # macOS `ls`
+    export colorflag="-G"
+    alias \
+      ls="ls -hNG --group-directories-first" \
+      la="ls -AG" \
+      l="ls -CFG" \
+      ll="ls -alFG"
+  fi
+fi
+
+# Directory Shortcuts
+alias \
+  dots="cd $DOTFILES" \
+  notes="cd $GARDEN"
+
+# Application Specific
+# Git
+alias \
+  gaa="git add -A" \
+  gb="git branch" \
+  gcb="git checkout -b" \
+  gcm="git checkout master" \
+  gdca="git diff --cached" \
+  gf="git fetch" \
+  gm="git merge" \
+  gp="git push" \
+  gpp="git pull" \
+  glog="git log --oneline --decorate --graph" \
+  gu=gitui
+
+# Docker
+alias \
+  dps="docker ps" \
+  dpsa="docker ps -a" \
+  di="docker images" \
+  dc="docker compose" \
+  dcu="docker compose up -d --force-recreate --remove-orphans" \
+  dcd="docker compose down" \
+  dcd="docker compose down" \
+  dcr="docker compose restart" \
+  dcl="docker compose logs -f" \
+  dce="docker compose exec"
+
+# Tmux
+alias \
+  t="tmux attach || tmux new-session" \
+  tm="tmux attach || tmux new-session\; split-window -h" \
+  td="tmux detach" \
+  taa="tmux attach -t" \
+  tn="tmux new-session -s" \
+  tls="tmux list-sessions" \
+  tl=tls \
+  tk="tmux kill-session -t" \
+  tka="tmux kill-server" \
+  tkk=tka
+
+alias rt="tmux attach -t rtorrent || tmux new-session -s rtorrent rtorrent"
+alias httpd="tmux new-session -s http serve -l 8080"
+
+# NPM
+alias \
+  n0="npm outdated" \
+  npmg="npm list -g --depth=0" \
+  npml="npm list --depth=0" \
+  yarn="yarn --use-yarnrc $XDG_CONFIG_HOME/yarn/config" \
+  nvmrc="node -v > .nvmrc"
+
+# Misc.
+#alias vcsp="vcspull sync -c $HOME/.config/vcspull/repos.yaml '*'"
+#alias wo=workon

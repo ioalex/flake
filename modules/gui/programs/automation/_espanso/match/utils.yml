@@ -1,0 +1,49 @@
+matches:
+  - trigger: ";paste"
+    replace: "{{paste}}"
+    label: "[Utilities] Paste Clipboard"
+
+  - trigger: ";myip"
+    replace: "{{output}}"
+    vars:
+      - name: output
+        type: shell
+        params:
+          cmd: "curl 'https://api.ipify.org'"
+    label: "[Utilities] Get IP address"
+
+  - trigger: ";wttr"
+    replace: "{{output}}"
+    vars:
+      - name: output
+        type: shell
+        params:
+          cmd: "curl 'http://wttr.in/?format=3'"
+    label: "[Utilities] Get current location weather"
+
+  - trigger: ";("
+    replace: "($|$)"
+
+  - trigger: ";["
+    replace: "[$|$]"
+
+  - trigger: ";{"
+    replace: "{$|$}"
+
+  - trigger: ";<"
+    replace: "<$|$>"
+
+  - trigger: ";`"
+    replace: "`$|$`"
+
+  - trigger: ';"'
+    replace: '"$|$"'
+
+  - trigger: ";_"
+    replace: "_$|$_"
+
+  - trigger: ";*"
+    replace: "*$|$*"
+
+  - trigger: ";-"
+    replace: "-$|$-"

@@ -1,0 +1,46 @@
+# shellcheck shell=bash
+
+# Platform-specific aliases
+
+# shellcheck shell=bash
+# Platform-specific aliases
+
+_uname_s=$(uname -s)
+_uname_r=$(uname -r)
+
+if [[ $_uname_r == *[Mm]icrosoft* ]]; then
+  alias \
+    o=explorer.exe \
+    open=explorer.exe \
+    st=speedtest-cli \
+    speedtest=speedtest-cli
+elif [[ $_uname_s == Linux ]]; then
+  alias \
+    o=xdg-open \
+    open=xdg-open \
+    trash="trash -iv" \
+    rmt="trash -iv" \
+    rm="safe-rm -vI --preserve-root" \
+    sdn="sudo shutdown -h now"
+elif [[ $_uname_s == Darwin ]]; then
+  alias \
+    o=open \
+    rm="trash" \
+    pbc=pbcopy \
+    pbp=pbpaste \
+    caff=caffeinate \
+    st=speedtest-cli \
+    speedtest=speedtest-cli \
+    b=brew \
+    bs="brew search --desc" \
+    bi="brew info" \
+    bis="brew install" \
+    bui="brew uninstall" \
+    bdr="brew doctor" \
+    bcu="brew cleanup" \
+    bdu="brew bundle dump --describe" \
+    bls="brew ls" \
+    blv="brew leaves"
+fi
+
+unset _uname_s _uname_r

@@ -1,0 +1,12 @@
+# espanso configuration file
+
+extra_includes:
+  - "../_sensitive.yml"
+  - "../_global_vars.yml"
+search_shortcut: CTRL+SHIFT+SPACE
+toggle_key: RIGHT_SHIFT
+show_notifications: true
+auto_restart: true
+backend: auto
+keyboard_layout:
+  layout: us

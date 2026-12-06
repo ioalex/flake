@@ -1,0 +1,3 @@
+# shellcheck shell=bash
+
+cd $PROJECTS/$1 || return

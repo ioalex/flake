@@ -1,0 +1,6 @@
+# shellcheck shell=bash
+
+numfiles() {
+    N="$(command find "$1" | wc -l)";
+    echo "$N files in $1";
+}

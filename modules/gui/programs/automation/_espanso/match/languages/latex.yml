@@ -1,0 +1,5 @@
+matches:
+  - trigger: "latex"
+    replace: "LaTeX"
+    word: true
+    propagate_case: true

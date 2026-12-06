@@ -1,0 +1,50 @@
+global_vars:
+  - name: "paste"
+    type: "clipboard"
+
+  ### Personal
+  - name: "first_name"
+    type: echo
+    params:
+      echo: "Alex"
+
+  - name: "last_name"
+    type: echo
+    params:
+      echo: "He"
+
+  - name: "full_name"
+    type: echo
+    params:
+      echo: "{{first_name}} {{last_name}}"
+
+  ### Date & Time
+  - name: "dmy_date"
+    type: date
+    params:
+      format: "%d/%m/%Y"
+
+  - name: "mdy_date"
+    type: date
+    params:
+      format: "%m/%d/%Y"
+
+  - name: "iso8601"
+    type: date
+    params:
+      format: "%Y-%m-%d"
+
+  - name: "day"
+    type: date
+    params:
+      format: "%A"
+
+  - name: "24hr_time" # HH:MM
+    type: date
+    params:
+      format: "%H:%M"
+
+  - name: "12hr_time" # HH:MM AM/PM
+    type: date
+    params:
+      format: "%I:%M %p"

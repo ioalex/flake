@@ -1,0 +1,32 @@
+matches:
+  - trigger: "$re"
+    replace: " site:reddit.com "
+    label: "[Search] Reddit"
+
+  - trigger: "$yt"
+    replace: " site:youtube.com "
+    label: "[Search] YouTube"
+
+  - trigger: "$gh"
+    replace: " site:github.com "
+    label: "[Search] GitHub"
+
+  - trigger: "$gist"
+    replace: " site:gist.github.com "
+    label: "[Search] Gists"
+
+  - trigger: "$so"
+    replace: " site:stackoverflow.com "
+    label: "[Search] StackOverflow"
+
+  - trigger: "$hn"
+    replace: " site:news.ycombinator.com "
+    label: "[Search] Hacker News"
+
+  - trigger: "$am"
+    replace: " site:amazon.com.au "
+    label: "[Search] Amazon"
+
+  - trigger: "$eb"
+    replace: " site:ebay.com.au "
+    label: "[Search] eBay"

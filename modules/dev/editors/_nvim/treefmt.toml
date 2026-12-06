@@ -1,0 +1,9 @@
+on-unmatched = "info"
+verbose = 2
+
+[formatter.lua]
+command = "stylua"
+options = ["-v"]
+includes = [ "*.lua" ]
+excludes = []
+priority = 0

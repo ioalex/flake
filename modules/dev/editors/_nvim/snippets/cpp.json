@@ -1,0 +1,17 @@
+{
+  "C++ Basic Main Template": {
+    "prefix": "c",
+    "body": [
+      "#include <iostream>",
+      "#include <string>",
+      "",
+      "using std::cout, std::cin, std::string;",
+      "",
+      "int main() {",
+      "    $1",
+      "    return 0;",
+      "}"
+    ],
+    "description": "Basic main template in C++"
+  }
+}

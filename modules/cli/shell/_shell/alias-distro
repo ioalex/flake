@@ -1,0 +1,26 @@
+# shellcheck shell=bash
+# shellcheck disable=SC2139
+
+# Linux distro-specific aliases
+
+# shellcheck source=/dev/null
+[ -f /etc/os-release ] && . /etc/os-release
+
+case $ID in
+  arch)
+    alias \
+      st++=speedtest++ \
+      speedtest=speedtest++ \
+      autotrash="autotrash -v" \
+      za="$READER" \
+      pac="sudo pacman" \
+      orphans="sudo pacman -Qtdq" \
+      plist="pacman -Qe | awk '{print \$1}' > ~/dots/system/arch/packages; echo 'updated arch packages'" \
+      pachooks="\cp -r /etc/pacman.d/hooks/* ~/dots/system/arch/etc/pacman.d/hooks; echo 'copied pacman hooks'"
+    ;;
+  ubuntu|debian)
+    alias \
+      apt="sudo apt" \
+      update="sudo apt update && sudo apt upgrade"
+    ;;
+esac

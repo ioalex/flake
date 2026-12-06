@@ -1,0 +1,40 @@
+matches:
+  - trigger: ";CDB"
+    replace: "CREATE DATABASE"
+    label: "[SQL] CREATE DATABASE"
+
+  - trigger: ";ADB"
+    replace: "ALTER DATABASE"
+    label: "[SQL] ALTER DATABASE"
+
+  - trigger: ";II"
+    replace: "INSERT INTO"
+    label: "[SQL] INSERT INTO"
+
+  - trigger: ";SF"
+    replace: "SELECT * FROM"
+    label: "[SQL] SELECT * FROM"
+
+  - trigger: ";DF"
+    replace: "DELETE FROM"
+    label: "[SQL] DELETE FROM"
+
+  - trigger: ";CTB"
+    replace: "CREATE TABLE"
+    label: "[SQL] CREATE TABLE"
+
+  - trigger: ";DTB"
+    replace: "DROP TABLE"
+    label: "[SQL] DROP TABLE"
+
+  - trigger: ";GB"
+    replace: "GROUP BY"
+    label: "[SQL] GROUP BY"
+
+  - trigger: ";OB"
+    replace: "ORDER BY"
+    label: "[SQL] ORDER BY"
+
+  - trigger: ";WH"
+    replace: "WHERE"
+    label: "[SQL] WHERE"

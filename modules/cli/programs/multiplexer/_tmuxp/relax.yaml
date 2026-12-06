@@ -1,0 +1,20 @@
+session_name: relax 󱍎
+start_directory: ${HOME}
+windows:
+  - window_name: 󰱱
+    layout: main-vertical
+    options:
+      main-pane-width: 60%
+    panes:
+      - shell_command: "weathr"
+      - shell_command: "cbonsai -l"
+  - window_name: 
+    focus: "true"
+    panes:
+      - shell_command: "spotify_player"
+  - window_name: 
+    panes:
+      - shell_command: "jerry"
+  - window_name: 
+    panes:
+      - shell_command: "bunnyfetch"

@@ -1,0 +1,19 @@
+session_name: zk
+shell_command_before:
+  - export PATH="$PATH:$HOME/.local/scripts/zetk"
+windows:
+  - window_name: zk
+    focus: "true"
+    layout: 090e,192x56,0,0{96x56,0,0,13,95x56,97,0,15}
+    start_directory: ${NOTES}/zet
+    shell_command_before:
+      - export PATH="$PATH:$HOME/.local/scripts/zetk"
+    options: {}
+    panes:
+      - shell_command: "nvim ."
+        focus: "true"
+      - shell_command: "while true; do zks; done"
+        focus: "true"
+  - window_name: scratch
+    panes:
+      - shell_command: "fastfetch"

@@ -1,0 +1,12 @@
+session_name: web 󰾔
+start_directory: ~/Projects/webdev/
+windows:
+  - window_name: 
+    panes:
+      - blank
+  - window_name: 󰊢
+    panes:
+      - shell_command: "gitui"
+  - window_name: 
+    panes:
+      - shell_command: "fastfetch"

@@ -1,0 +1,37 @@
+matches:
+  - trigger: ";date"
+    replace: "{{dmy_date}}"
+    label: "[Date&Time] Current Date DD/MM/YYYY"
+
+  - trigger: ";today"
+    replace: "{{dmy_date}}"
+    label: "[Date&Time] Today's Date DD/MM/YYYY"
+
+  - trigger: ";usdate"
+    replace: "{{mdy_date}}"
+    label: "[Date&Time] Current Date (US Format) MM/DD/YYYY"
+
+  - trigger: ";ymd"
+    replace: "{{iso8601}}"
+    label: "[Date&Time] Current Date (ISO8601) YYYY-MM-DD"
+
+  - trigger: ";day"
+    replace: "{{day}}"
+    label: "[Date&Time] Day of Week"
+
+  - trigger: ";month"
+    replace: "{{date}}"
+    vars:
+      - name: date
+        type: date
+        params:
+          format: "%B %Y"
+    label: "[Date&Time] Month & Year"
+
+  - trigger: ";time"
+    replace: "{{24hr_time}}"
+    label: "[Date&Time] Current Time (24 Hour Format)"
+
+  - trigger: ";stime"
+    replace: "{{12hr_time}}"
+    label: "[Date&Time] Current Time (12 Hour Format)"

@@ -1,0 +1,291 @@
+// ── Input ───────────────────────────────────────────────────────────────
+input {
+    keyboard {
+        xkb {
+            layout "us"
+        }
+        numlock
+        repeat-delay 250
+        repeat-rate 40
+    }
+    // Focus follows the pointer, without scrolling the view under you.
+    focus-follows-mouse max-scroll-amount="0%"
+    // Mod+N on the tag you're already on jumps back to the previous one.
+    workspace-auto-back-and-forth
+}
+
+// ── Outputs ─────────────────────────────────────────────────────────────
+// Run `niri msg outputs` after the first login and fill in the real
+// connector, mode and scale. With no `mode`, niri picks the preferred one.
+output "DP-1" {
+    // MSI MPG 491CQPX QD-OLED: 49" 32:9, 5120x1440 @ 240 Hz
+    // (FreeSync Premium Pro / G-SYNC Compatible, VRR 48-240 Hz).
+    // Fill in the exact refresh from `niri msg outputs`, e.g.:
+    // mode "5120x1440@239.xxx"
+    scale 1
+    // VRR only while a window with `variable-refresh-rate true` (games) shows.
+    variable-refresh-rate on-demand=true
+    focus-at-startup
+}
+
+// ── Layout: dwm-ish master/stack on niri's scrolling columns ──────────────
+layout {
+    gaps 10                      // same as AeroSpace on the Mac
+    center-focused-column "never"
+    always-center-single-column  // a lone window sits centred, like monocle
+
+    // Mod+T cycles these (dwm's master factor presets).
+    preset-column-widths {
+        proportion 0.5
+        proportion 0.33333
+        proportion 0.66667
+    }
+    default-column-width { proportion 0.5; }
+
+    // Flat look: no focus ring or shadow, a 3px gruvbox border.
+    focus-ring { off; }
+    border {
+        width 3
+        active-color "#d5c4a1"
+        inactive-color "#504945"
+        urgent-color "#fb4934"
+    }
+    shadow { off; }
+
+    tab-indicator {
+        active-color "#d5c4a1"
+        inactive-color "#504945"
+    }
+}
+
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+}
+
+// ── Workspaces = dwm tags 1-9 (always exist, even when empty) ─────────────
+workspace "1"
+workspace "2"
+workspace "3"
+workspace "4"
+workspace "5"
+workspace "6"
+workspace "7"
+workspace "8"
+workspace "9"
+
+// ── Session ─────────────────────────────────────────────────────────────
+// Noctalia (bar, launcher, notifications, lock, idle, wallpaper, OSD,
+// clipboard, polkit agent) runs as a systemd user service bound to
+// graphical-session.target, so nothing is spawned at startup here.
+prefer-no-csd
+hotkey-overlay { skip-at-startup; }
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
+
+cursor {
+    xcursor-theme "Bibata-Modern-Classic"
+    xcursor-size 24
+    hide-when-typing
+    hide-after-inactive-ms 5000
+}
+
+// Only for processes niri spawns; systemd services use the session env.
+environment {
+    NIXOS_OZONE_WL "1"                   // Chromium/Electron -> native Wayland
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    // No global GDK_BACKEND/QT_QPA_PLATFORM: X11 apps go through
+    // xwayland-satellite and break with them.
+}
+
+// Noctalia activates windows from notifications (Noctalia docs, niri page).
+debug {
+    honor-xdg-activation-with-invalid-serial
+}
+
+// ── Noctalia layers ─────────────────────────────────────────────────────
+// Blurred wallpaper copy behind the overview ([backdrop] in Noctalia).
+layer-rule {
+    match namespace="^noctalia-backdrop"
+    place-within-backdrop true
+}
+
+layer-rule {
+    match namespace="^noctalia-notification$"
+    block-out-from "screencast"
+}
+
+// ── Window rules ────────────────────────────────────────────────────────
+window-rule {
+    match app-id="dev.noctalia.Noctalia"
+    open-floating true
+    default-column-width { fixed 1080; }
+    default-window-height { fixed 920; }
+}
+
+// Picture-in-picture (Zen/Firefox/Chromium): floating, bottom-right.
+window-rule {
+    match title="^Picture-in-Picture$"
+    open-floating true
+    default-floating-position x=16 y=16 relative-to="bottom-right"
+}
+
+// Small utility windows float.
+window-rule {
+    match app-id=r#"^(pwvucontrol|com\.saivert\.pwvucontrol|pavucontrol|org\.pulseaudio\.pavucontrol|nm-connection-editor|blueman-manager|qalculate-gtk|org\.gnome\.Calculator)$"#
+    open-floating true
+}
+window-rule {
+    match app-id=r#"^dev\.noctalia\.luciole"#
+    open-floating true
+}
+window-rule {
+    match app-id=r#"^org\.keepassxc\.KeePassXC$"# title="^(Unlock Database|KeePassXC - Browser Access Request|Auto-Type).*"
+    open-floating true
+}
+
+// Steam: main window on tag 9; its dialogs float; toasts tucked away.
+window-rule {
+    match app-id="^steam$"
+    open-on-workspace "9"
+}
+window-rule {
+    match app-id="^steam$" title="^(Friends List|Steam Settings|Steam - News|Screenshot Uploader|Add a Game|Properties|Launching.*)$"
+    open-floating true
+}
+window-rule {
+    match app-id="^steam$" title=r#"^notificationtoasts_\d+_desktop$"#
+    default-floating-position x=10 y=10 relative-to="bottom-right"
+}
+
+// Games (Proton, gamescope): fullscreen with VRR.
+window-rule {
+    match app-id=r#"^steam_app_\d+$"#
+    match app-id="^gamescope$"
+    open-fullscreen true
+    variable-refresh-rate true
+}
+
+// Keep secrets out of screen shares and recordings.
+window-rule {
+    match app-id=r#"^(org\.keepassxc\.KeePassXC|org\.gnome\.World\.Secrets|com\.bitwarden\..*)$"#
+    block-out-from "screencast"
+}
+
+// ── Keybindings ─────────────────────────────────────────────────────────
+// Mod = Super. Window management follows dwl's defaults; the app, media
+// and screenshot keys are your old swhkd binds.
+binds {
+    Mod+Slash { show-hotkey-overlay; }
+
+    // ---- launch (dwl: Mod+Shift+Return terminal)
+    Mod+Shift+Return hotkey-overlay-title="Terminal: foot" { spawn "foot"; }
+    Mod+Space  hotkey-overlay-title="Launcher: Noctalia" { spawn-sh "noctalia msg panel-toggle launcher"; }
+    Mod+R      hotkey-overlay-title="Run: fuzzel" { spawn "fuzzel"; }
+    Mod+W      hotkey-overlay-title="Browser: Zen" { spawn "zen-beta"; }
+    Mod+Shift+W hotkey-overlay-title="Browser: Zen private" { spawn "zen-beta" "--private-window"; }
+    Mod+Shift+E hotkey-overlay-title="Files: Luciole" { spawn "luciole"; }
+    Mod+N      hotkey-overlay-title="Network menu" { spawn "networkmanager_dmenu"; }
+    Ctrl+Shift+X hotkey-overlay-title="KeePassXC" { spawn "keepassxc"; }
+
+    // ---- Noctalia surfaces
+    Mod+C        hotkey-overlay-title="Clipboard history" { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+S        hotkey-overlay-title="Control center" { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Mod+Alt+S    hotkey-overlay-title="Noctalia settings" { spawn-sh "noctalia msg settings-toggle"; }
+    Mod+Shift+X  hotkey-overlay-title="Lock" allow-when-locked=false { spawn-sh "noctalia msg session lock"; }
+    Ctrl+Shift+Q hotkey-overlay-title="Power menu" { spawn-sh "noctalia msg panel-toggle session"; }
+    Alt+Tab       { spawn-sh "noctalia msg window-switcher hold"; }
+    Alt+Shift+Tab { spawn-sh "noctalia msg window-switcher hold reverse"; }
+
+    // ---- windows (dwl)
+    Mod+Shift+C repeat=false { close-window; }
+    Mod+Shift+Q { quit; }
+    Mod+Shift+Space { toggle-window-floating; }
+    Mod+Ctrl+Space  { switch-focus-between-floating-and-tiling; }
+    Mod+E       { fullscreen-window; }          // dwl togglefullscreen
+    Mod+F       { maximize-column; }            // monocle-ish
+    Mod+Shift+F { maximize-window-to-edges; }
+    Mod+Y       { toggle-column-tabbed-display; }
+    Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
+
+    // ---- focus: j/k walk every window in order, like dwm's stack
+    Mod+J     { focus-window-down-or-column-right; }
+    Mod+K     { focus-window-up-or-column-left; }
+    Mod+Left  { focus-column-left; }
+    Mod+Right { focus-column-right; }
+    Mod+Down  { focus-window-down; }
+    Mod+Up    { focus-window-up; }
+    Mod+Home  { focus-column-first; }
+    Mod+End   { focus-column-last; }
+
+    // ---- move: Mod+Return = dwm zoom (focused window to the master spot)
+    Mod+Return { move-column-to-first; }
+    Mod+Ctrl+J { move-column-right; }
+    Mod+Ctrl+K { move-column-left; }
+    Mod+Ctrl+Down { move-window-down; }
+    Mod+Ctrl+Up   { move-window-up; }
+
+    // ---- size: h/l = dwm setmfact, i/d = incnmaster/decnmaster
+    Mod+H { set-column-width "-5%"; }
+    Mod+L { set-column-width "+5%"; }
+    Mod+Shift+H { set-window-height "-5%"; }
+    Mod+Shift+L { set-window-height "+5%"; }
+    Mod+T { switch-preset-column-width; }
+    Mod+Ctrl+R { reset-window-height; }
+    Mod+I { consume-window-into-column; }
+    Mod+D { expel-window-from-column; }
+
+    // ---- tags: Mod+N views tag N, Mod+Shift+N sends the window there
+    Mod+1 { focus-workspace "1"; }
+    Mod+2 { focus-workspace "2"; }
+    Mod+3 { focus-workspace "3"; }
+    Mod+4 { focus-workspace "4"; }
+    Mod+5 { focus-workspace "5"; }
+    Mod+6 { focus-workspace "6"; }
+    Mod+7 { focus-workspace "7"; }
+    Mod+8 { focus-workspace "8"; }
+    Mod+9 { focus-workspace "9"; }
+    Mod+Shift+1 { move-window-to-workspace "1"; }
+    Mod+Shift+2 { move-window-to-workspace "2"; }
+    Mod+Shift+3 { move-window-to-workspace "3"; }
+    Mod+Shift+4 { move-window-to-workspace "4"; }
+    Mod+Shift+5 { move-window-to-workspace "5"; }
+    Mod+Shift+6 { move-window-to-workspace "6"; }
+    Mod+Shift+7 { move-window-to-workspace "7"; }
+    Mod+Shift+8 { move-window-to-workspace "8"; }
+    Mod+Shift+9 { move-window-to-workspace "9"; }
+    Mod+Tab { focus-workspace-previous; }      // dwl view previous tags
+    Mod+0 repeat=false { toggle-overview; }    // dwl "view all tags"
+    Mod+Page_Down { focus-workspace-down; }
+    Mod+Page_Up   { focus-workspace-up; }
+    Mod+WheelScrollDown cooldown-ms=150 { focus-workspace-down; }
+    Mod+WheelScrollUp   cooldown-ms=150 { focus-workspace-up; }
+
+    // ---- monitors (dwl focusmon / tagmon)
+    Mod+Comma  { focus-monitor-left; }
+    Mod+Period { focus-monitor-right; }
+    Mod+Shift+Comma  { move-window-to-monitor-left; }
+    Mod+Shift+Period { move-window-to-monitor-right; }
+
+    // ---- screenshots (old swhkd binds, now Noctalia's tool)
+    Mod+P       hotkey-overlay-title="Screenshot to clipboard" { spawn-sh "noctalia msg screenshot-fullscreen --no-annotate --copy-to-clipboard --no-save-to-file"; }
+    Mod+Shift+P hotkey-overlay-title="Screenshot to file" { spawn-sh "noctalia msg screenshot-fullscreen --no-annotate --no-copy-to-clipboard --save-to-file"; }
+    Alt+P       hotkey-overlay-title="Region to clipboard" { spawn-sh "noctalia msg screenshot-region --no-annotate --copy-to-clipboard --no-save-to-file"; }
+    Mod+Alt+P   hotkey-overlay-title="Region to file" { spawn-sh "noctalia msg screenshot-region --no-annotate --no-copy-to-clipboard --save-to-file"; }
+    Mod+Ctrl+P  hotkey-overlay-title="Region, annotate" { spawn-sh "noctalia msg screenshot-region --annotate"; }
+    Alt+Shift+P hotkey-overlay-title="Colour picker" { spawn "hyprpicker" "-a"; }
+    Print { screenshot; }                      // niri's own, as a fallback
+
+    // ---- media (old swhkd binds; volume through Noctalia for its OSD)
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg volume-down"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "noctalia msg volume-mute"; }
+    Mod+M                                       { spawn-sh "noctalia msg volume-mute"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "noctalia msg mic-mute"; }
+    XF86AudioPlay        allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioPrev        allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86AudioNext        allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioStop        allow-when-locked=true { spawn "playerctl" "--all-players" "stop"; }
+    Mod+O                                       { spawn "playerctl" "--all-players" "stop"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "noctalia msg brightness-down"; }
+}

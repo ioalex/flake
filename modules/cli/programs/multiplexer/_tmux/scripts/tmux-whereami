@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+tmux copy-mode
+tmux send-keys V
+tmux send-keys down
+sleep .1
+tmux send-keys c-c

@@ -1,0 +1,60 @@
+{ den, config, ... }:
+let
+  hostname = "atlas";
+  username = config.vars.username;
+in
+{
+  den.hosts.${hostname} = {
+    system = "x86_64-linux";
+    users.${username} = { };
+    syncthingId = "BA35ZP7-5S7DF55-VC47VKH-6LV5JWE-A6EMI3W-OTRMLXH-E6LKEWX-T3DJQAG";
+
+    settings.storage = {
+      btrfsLayout = {
+        disk = "/dev/disk/by-id/nvme-Samsung_SSD_9100_PRO_with_Heatsink_2TB_S7ZNNJ0Y800937X";
+        serial = "S7ZNNJ0Y800937X";
+        protectedSerials = [ "S7YFNJ0YB08170V" ];
+        ramGiB = 64;
+        hibernate = false;
+      };
+      # ephemeral root - state lives in /persist
+      impermanence.enable = true;
+    };
+
+    settings.hardware = {
+      cpu.vendor = "amd";
+      gpu.vendor = "amd";
+    };
+  };
+
+  den.aspects.${hostname} = {
+    includes = with den.aspects; [
+      profiles.hosts.workstation
+      profiles.hosts.server
+      profiles.hosts.gaming
+
+      storage.btrfsLayout
+      storage.btrbk
+
+      networking.tailscaleExitNode
+
+      # boot.secureBoot # enable after a plain first install
+
+      hardware.bluetooth
+      hardware.upower
+
+      tuning.performance
+      tuning.ananicy
+    ];
+
+    nixos =
+      { pkgs, ... }:
+      {
+        boot.kernelPackages = pkgs.linuxPackages_zen;
+        networking.sshInterfaces = [
+          "wlp11s0"
+          "eno1"
+        ];
+      };
+  };
+}

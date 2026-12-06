@@ -1,0 +1,58 @@
+set bell-style none
+set bind-tty-special-chars on
+set comment-begin "#"
+set enable-keypad on
+set echo-control-characters off
+set horizontal-scroll-mode on
+set blink-matching-paren on
+set convert-meta off
+set input-meta on
+set output-meta on
+set enable-meta-key on
+
+# Vi mode
+set editing-mode vi
+set keymap vi-command
+set keymap vi-insert
+set show-mode-in-prompt on
+set vi-cmd-mode-string "NORMAL"
+set vi-ins-mode-string "INSERT"
+
+# Completion
+set show-all-if-ambiguous on
+set completion-ignore-case on
+set completion-map-case on
+set show-all-if-unmodified off
+set completion-prefix-display-length 1
+set completion-query-items 1000
+set page-completions on
+set print-completions-horizontally on
+set completion-display-width -1
+set mark-directories on
+set mark-symlinked-directories on
+set expand-tilde off
+set match-hidden-files off
+set skip-completed-text on
+set visible-stats on
+set colored-stats on
+set colored-completion-prefix on
+
+# History
+set history-preserve-point off
+set history-size 1000
+set revert-all-at-newline on
+set mark-modified-lines off
+
+TAB: menu-complete
+
+"\e[3~": delete-char
+# this is actually equivalent to "\C-?": delete-char
+# VT
+"\e[1~": beginning-of-line
+"\e[4~": end-of-line
+# kvt
+"\e[H":beginning-of-line
+"\e[F":end-of-line
+# rxvt and konsole (i.e. the KDE-app...)
+"\e[7~":beginning-of-line
+"\e[8~":end-of-line

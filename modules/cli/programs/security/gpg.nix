@@ -1,0 +1,32 @@
+{ config, ... }:
+let
+  inherit (config) vars;
+in
+{
+  den.aspects.cli.gpg.homeManager =
+    { config, pkgs, ... }:
+    {
+      programs.gpg = {
+        enable = true;
+        homedir = "${config.xdg.dataHome}/gnupg";
+        settings = {
+          no-greeting = true;
+          no-escape-from-lines = true;
+          default-key = vars.signingKey;
+          keyserver = "hkps://keys.openpgp.org";
+          auto-key-locate = "hkps://keys.openpgp.org";
+          keyserver-options = "no-honor-keyserver-url";
+          default-preference-list = "SHA512 SHA384 SHA256 SHA224 AES256 AES192 AES ZLIB BZIP2 ZIP Uncompressed";
+          personal-digest-preferences = "SHA512 SHA384 SHA256 SHA224";
+        };
+      };
+
+      services.gpg-agent = {
+        enable = true;
+        defaultCacheTtl = 3600;
+        maxCacheTtl = 28800;
+        pinentry.package =
+          if pkgs.stdenv.hostPlatform.isDarwin then pkgs.pinentry_mac else pkgs.pinentry-gnome3;
+      };
+    };
+}

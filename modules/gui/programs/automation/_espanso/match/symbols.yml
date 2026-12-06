@@ -1,0 +1,55 @@
+matches:
+  ### Common Symbols
+  - triggers: [";(c)", ";cr"]
+    replace: "©"
+    label: "[Symbols] Copyright ©"
+
+  ### Currency Symbols
+  - trigger: ";eur"
+    replace: "€"
+    label: "[Symbols] EUR €"
+
+  - trigger: ";gbp"
+    replace: "£"
+    label: "[Symbols] GBP £"
+
+  - trigger: ";usd"
+    replace: "$"
+    label: "[Symbols] USD/AUD $"
+
+  - trigger: ";jpy"
+    replace: "¥"
+    label: "[Symbols] JPY ¥"
+
+  - trigger: ";btc"
+    replace: "฿"
+    label: "[Symbols] BTC ฿"
+
+  - trigger: ";eth"
+    replace: "Ξ"
+    label: "[Symbols] ETH Ξ"
+
+  ### Mac Symbols
+  - trigger: ";cmd"
+    replace: "⌘"
+    label: "[Symbols] (Mac) CMD ⌘"
+
+  - trigger: ";shift"
+    replace: "⇧"
+    label: "[Symbols] (Mac) Shift ⇧"
+
+  - trigger: ";ctrl"
+    replace: "⌃"
+    label: "[Symbols] (Mac) CTRL ⌃"
+
+  - trigger: ";alt"
+    replace: "⌥"
+    label: "[Symbols] (Mac) Alt ⌥"
+
+  - trigger: ";opt"
+    replace: "⌥"
+    label: "[Symbols] (Mac) Opt ⌥"
+
+  - trigger: ";caps_lock"
+    replace: "⇪"
+    label: "[Symbols] (Mac) Caps Lock ⇪"

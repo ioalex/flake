@@ -1,0 +1,10 @@
+session_name: ssh 󰣀
+start_directory: ${HOME}
+windows:
+  - window_name: 
+    focus: "true"
+    panes:
+      - shell_command: "sshs"
+  - window_name: 
+    panes:
+      - shell_command: "fastfetch"

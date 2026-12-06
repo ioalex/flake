@@ -1,0 +1,43 @@
+matches:
+  ### Places
+  - trigger: ";us"
+    replace: "United States"
+
+  - trigger: ";oz"
+    replace: "Australia"
+
+  ### Etymology
+  - trigger: "obb"
+    replace: "Obsidian"
+    word: true
+    propagate_case: true
+
+  - trigger: "zettel"
+    replace: "Zettelkasten"
+    word: true
+    propagate_case: true
+
+  - trigger: "pokemon"
+    replace: "Pokémon"
+    word: true
+    propagate_case: true
+
+  - trigger: "'resume"
+    replace: "résumé"
+    word: true
+    propagate_case: true
+
+  - trigger: "'resumes"
+    replace: "résumés"
+    word: true
+    propagate_case: true
+
+  - trigger: "naive"
+    replace: "naïve"
+    word: true
+    propagate_case: true
+
+  - trigger: "deja vu"
+    replace: "déjà vu"
+    word: true
+    propagate_case: true

@@ -1,0 +1,80 @@
+matches:
+  ### Email Addresses
+  - trigger: ";em"
+    replace: "{{personal_gmail}}"
+    label: "[Personal] Gmail"
+
+  - trigger: ";pm"
+    replace: "{{personal_protonmail}}"
+    label: "[Personal] Protonmail"
+
+  - trigger: ";duck"
+    replace: "{{personal_ddgmail}}"
+    label: "[Personal] DuckDuckGo Email"
+
+  - trigger: ";kindle"
+    replace: "{{personal_kindle_mail}}"
+    label: "[Personal] Kindle Email"
+
+  - trigger: ";work"
+    replace: "{{work_email}}"
+    label: "[Work] Email"
+
+  - trigger: ";hello"
+    replace: "{{business_email}}"
+    label: "[Business] Email"
+
+  - trigger: ";adm"
+    replace: "{{business_admin_email}}"
+    label: "[Business] Admin Email"
+
+  - triggers: [";ee", "@@"]
+    replace: "{{output}}"
+    vars:
+      - name: output
+        type: choice
+        params:
+          values:
+            - label: "Personal"
+              id: "{{personal_gmail}}"
+            - label: "Proton"
+              id: "{{personal_protonmail}}"
+            - label: "DuckDuckGo"
+              id: "{{personal_ddgmail}}"
+            - label: "Kindle"
+              id: "{{personal_kindle_mail}}"
+            - label: "Work"
+              id: "{{work_email}}"
+            - label: "Business"
+              id: "{{business_email}}"
+            - label: "Business Admin"
+              id: "{{business_admin_email}}"
+
+  ### Email Templates
+  - trigger: ";ty"
+    replace: "Thanks, \n{{full_name}}\n\n{{dmy_date}}"
+    label: "[Email] Thanks"
+
+  - trigger: ";br"
+    replace: "Best regards, \n{{full_name}}\n\n{{dmy_date}}"
+    label: "[Email] Best Regards"
+
+  - trigger: ";kr"
+    replace: "Kind regards, \n{{full_name}}\n\n{{dmy_date}}"
+    label: "[Email] Kind Regards"
+
+  - trigger: ";atb"
+    replace: "All the best, \n{{full_name}}\n\n{{dmy_date}}"
+    label: "[Email] All the best"
+
+  - trigger: ";bb"
+    replace: "Best, \n{{full_name}}\n\n{{dmy_date}}"
+    label: "[Email] Best"
+
+  - trigger: ";sin"
+    replace: "Sincerely, \n{{full_name}}\n\n{{dmy_date}}"
+    label: "[Email] Sincerely"
+
+  - trigger: ";sig"
+    replace: "{{full_name}} <{{work_email}}>"
+    label: "[Email] Standard Email Signature"

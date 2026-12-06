@@ -1,0 +1,25 @@
+# zsh-only aliases.
+# nocorrect: disables zsh auto-correct
+
+alias \
+  cp="nocorrect cp -iv" \
+  mv="nocorrect mv -iv" \
+  mkdir="nocorrect mkdir -pv" \
+  chown="nocorrect chown -v --preserve-root" \
+  chmod="nocorrect chmod -v --preserve-root" \
+  chgrp="nocorrect chgrp -v --preserve-root" \
+  rsync="nocorrect rsync -v"
+
+for cmd in sudo man git ssh scp cargo docker; do
+  alias $cmd="nocorrect $cmd"
+done
+
+# Global aliases
+alias -g G="| grep"
+alias -g L="| zless"
+alias -g H="| head"
+alias -g T="| tail"
+alias -g C="| cat"
+alias -g F="| fzf"
+alias -g S="| sort"
+alias -g X="| xargs"
