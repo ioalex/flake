@@ -339,7 +339,8 @@ install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
     sudo install -d -m 0755 -o root -g root "$stage/nixos"
 
     echo "Formatting $device with disko, then nixos-install --flake .#atlas"
-    sudo nix \
+    # sudo drops NIX_CONFIG; set it for root so disko-install's own nix calls get flakes too
+    sudo env NIX_CONFIG="experimental-features = nix-command flakes" nix \
       --accept-flake-config \
       --option extra-substituters "$substituters" \
       --option extra-trusted-public-keys "$public_keys" \
