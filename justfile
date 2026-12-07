@@ -224,11 +224,11 @@ install-nix:
     esac
     curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
 
-# Format the atlas NixOS disk with disko, seed /persist, then nixos-install.
+# Format and mount the atlas NixOS disk with disko, seed /persist, then nixos-install.
 # Run from the installer ISO, from a checkout with secrets/atlas.yaml git-tracked.
 # Never touches the Windows disk (serial S7YFNJ0YB08170V). Needs the pre-generated
-# atlas host key (see docs/sops.md); it is copied to /persist/etc/ssh before
-# nixos-install, because the format step would wipe anything placed earlier.
+# atlas host key (see docs/sops.md); it is copied to /persist/etc/ssh after
+# formatting and before nixos-install.
 # After checking `ls -l /dev/disk/by-id`, run:
 # just install-atlas S7ZNNJ0Y800937X ./atlas_host_ed25519
 [group("install")]
@@ -322,39 +322,48 @@ install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
 
     # Same caches and keys as vars.nix.caches (modules/meta/config.nix). The outer
     # nix evaluates the flake before the installed system's nix.conf exists, and
-    # disko-install runs its own nix builds, so both get them.
+    # disko and nixos-install run their own nix builds, so they all get them.
     substituters="https://nix-community.cachix.org https://cache.numtide.com https://noctalia.cachix.org"
     public_keys="nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
 
-    # Stage the /persist seeds as root, so ownership and modes survive `cp -ar`.
-    # --extra-files copies SOURCE to <mount point>/DEST after disko has formatted and
-    # mounted every subvolume (so DEST starts with persist/, the @persist mount) and
-    # before nixos-install. The sbctl and nixos directories must exist on first boot,
-    # because preservation bind-mounts run before tmpfiles.
-    stage="$(sudo mktemp -d)"
-    trap 'sudo rm -rf "$stage"' EXIT
-    sudo install -m 0600 -o root -g root "$host_key" "$stage/ssh_host_ed25519_key"
-    sudo install -m 0644 -o root -g root "$host_key_pub" "$stage/ssh_host_ed25519_key.pub"
-    sudo install -d -m 0700 -o root -g root "$stage/sbctl"
-    sudo install -d -m 0755 -o root -g root "$stage/nixos"
+    # disko and nixos-install evaluate the flake from its /nix/store source path, which
+    # newer Nix may not have copied into the store yet ("...-source: No such file").
+    # Archive it as root first so that path (and every input) exists.
+    nixroot() { sudo env NIX_CONFIG="experimental-features = nix-command flakes" "$@"; }
+    nixroot nix flake archive "$(pwd)"
 
-    echo "Formatting $device with disko, then nixos-install --flake .#atlas"
-    # sudo drops NIX_CONFIG; set it for root so disko-install's own nix calls get flakes too
-    sudo env NIX_CONFIG="experimental-features = nix-command flakes" nix \
-      --accept-flake-config \
+    # Not disko-install: it builds the whole closure in the ISO's RAM-backed store
+    # first and runs out of space. Instead format and mount with disko, seed /persist,
+    # then nixos-install, which substitutes and builds straight into /mnt/nix/store.
+    # Free whatever an earlier failed attempt left in the RAM-backed store.
+    sudo nix-store --gc >/dev/null || true
+
+    echo "Formatting $device with disko (destroy, format, mount at /mnt)"
+    nixroot nix --accept-flake-config \
       --option extra-substituters "$substituters" \
       --option extra-trusted-public-keys "$public_keys" \
-      run --inputs-from . disko#disko-install -- \
+      run --inputs-from . disko#disko -- \
+      --mode destroy,format,mount --yes-wipe-all-disks --flake "$(pwd)#atlas"
+    for m in /mnt /mnt/boot /mnt/nix /mnt/persist; do
+      if ! mountpoint -q "$m"; then
+        echo "Refusing to continue: $m is not mounted after disko."
+        exit 1
+      fi
+    done
+
+    # Seed /persist after formatting (formatting would wipe anything placed earlier).
+    # The sbctl and nixos directories must exist on first boot, because preservation
+    # bind-mounts run before tmpfiles.
+    sudo install -d -m 0755 -o root -g root /mnt/persist/etc/ssh /mnt/persist/var/lib/nixos
+    sudo install -d -m 0700 -o root -g root /mnt/persist/var/lib/sbctl
+    sudo install -m 0600 -o root -g root "$host_key" /mnt/persist/etc/ssh/ssh_host_ed25519_key
+    sudo install -m 0644 -o root -g root "$host_key_pub" /mnt/persist/etc/ssh/ssh_host_ed25519_key.pub
+
+    echo "Installing .#atlas into /mnt (safe to rerun this step alone if it fails partway)"
+    nixroot nixos-install --flake "$(pwd)#atlas" --no-root-passwd \
       --option extra-substituters "$substituters" \
-      --option extra-trusted-public-keys "$public_keys" \
-      --write-efi-boot-entries \
-      --disk nixos "$device" \
-      --extra-files "$stage/ssh_host_ed25519_key" persist/etc/ssh/ssh_host_ed25519_key \
-      --extra-files "$stage/ssh_host_ed25519_key.pub" persist/etc/ssh/ssh_host_ed25519_key.pub \
-      --extra-files "$stage/sbctl" persist/var/lib/sbctl \
-      --extra-files "$stage/nixos" persist/var/lib/nixos \
-      --flake "$(pwd)#atlas"
+      --option extra-trusted-public-keys "$public_keys"
 
     echo ""
     echo "Installed. Host key, /persist/var/lib/sbctl (0700) and /persist/var/lib/nixos are in place."
-    echo "Next: docs/install.md section 3 (optional uid-map copy), then reboot."
+    echo "Next: docs/install.md section 3 (optional uid-map copy), sudo umount -R /mnt, then reboot."

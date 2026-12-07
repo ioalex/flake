@@ -41,7 +41,7 @@ just secrets-age-pub ./atlas_host_ed25519.pub     # → age1…, goes in .sops.y
 
 `.sops.yaml` already has an `&atlas` recipient (`age1w0u…`). Check it matches this key with the command above. If not, replace it, then run `just secrets-updatekeys` once `secrets/atlas.yaml` exists.
 
-`just install-atlas` now places the key for you. The format step wipes the disk, so the recipe passes the key to `disko-install --extra-files`, which copies it into the freshly mounted `@persist` subvolume (`persist/etc/ssh/ssh_host_ed25519_key`, mode 600, and `.pub`, mode 644, both root-owned) after disko has formatted and mounted everything and before `nixos-install` runs:
+`just install-atlas` now places the key for you. The format step wipes the disk, so the recipe copies the key into the freshly mounted `@persist` subvolume (`/mnt/persist/etc/ssh/ssh_host_ed25519_key`, mode 600, and `.pub`, mode 644, both root-owned) after disko has formatted and mounted everything and before `nixos-install` runs:
 
 ```sh
 just install-atlas S7ZNNJ0Y800937X ./atlas_host_ed25519    # second argument defaults to ./atlas_host_ed25519

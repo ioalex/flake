@@ -8,7 +8,9 @@
 
     homeManager = { lib, pkgs, ... }: {
       config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-        home.packages = [ pkgs.pcloud ];
+        # pcloud bundles its own lib/libnotify.so.4, which collides with pkgs.libnotify
+        # in the home-manager buildEnv; low priority lets the real libnotify win.
+        home.packages = [ (lib.lowPrio pkgs.pcloud) ];
 
         systemd.user.services.pcloud = {
           Unit = {

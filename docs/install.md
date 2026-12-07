@@ -80,7 +80,7 @@ Before anything is formatted the recipe refuses to run unless:
 - the host key and its `.pub` exist, and the key's age form equals `&atlas` in `.sops.yaml`;
 - `secrets/atlas.yaml` exists and that host key can decrypt `root-password` and `alex-password` from it.
 
-It then runs `disko-install --disk nixos <device> --extra-files … --flake .#atlas` (as root, with the same caches as `vars.nix.caches`). `--disk nixos <device>` is required because the flake's disk is named `nixos`. `--extra-files SOURCE DEST` copies SOURCE to `<mount point>/DEST` after disko has formatted and mounted every subvolume, and before `nixos-install`; `@persist` is mounted at `<mount point>/persist`, so each DEST starts with `persist/`. The recipe stages the sources as root first, because `cp -ar` keeps the source's owner and mode. It seeds:
+It then archives the flake into the store as root (newer Nix otherwise fails with a missing `/nix/store/…-source`), garbage-collects the ISO's store, and runs `disko --mode destroy,format,mount --flake .#atlas`, which wipes only the serial-pinned flake disk and mounts every subvolume under `/mnt` (`@persist` at `/mnt/persist`). It does not use `disko-install`, because that builds the whole closure in the live ISO's RAM-backed store first and runs out of space (`No space left on device`). After checking `/mnt`, `/mnt/boot`, `/mnt/nix` and `/mnt/persist` are mounted, it seeds:
 
 | Destination under `/persist`       | Mode | Why                                                         |
 | ---------------------------------- | ---- | ----------------------------------------------------------- |
@@ -89,7 +89,7 @@ It then runs `disko-install --disk nixos <device> --extra-files … --flake .#at
 | `var/lib/sbctl` (empty directory)  | 700  | the Secure Boot key bind-mount source must exist at boot    |
 | `var/lib/nixos` (empty directory)  | 755  | the uid/gid-map bind-mount source must exist at boot        |
 
-`disko-install` installs with `--no-root-passwd`, then unmounts the target (its mount point `/mnt/disko-install-root` is removed on exit), so nothing is mounted when the recipe finishes. Secure Boot is on in the atlas aspect from the first generation (`boot.secureBoot`); enforcement must stay off in the BIOS until first-boot key generation and enrollment have finished (section 4).
+Then it runs `nixos-install --flake .#atlas --no-root-passwd` (as root, with the same caches as `vars.nix.caches`), which substitutes and builds straight into `/mnt/nix/store` on the disk. If that step fails partway, rerun just the `nixos-install` line; what it already fetched stays on the disk. The target stays mounted at `/mnt` when the recipe finishes, so `sudo umount -R /mnt` before rebooting. Secure Boot is on in the atlas aspect from the first generation (`boot.secureBoot`); enforcement must stay off in the BIOS until first-boot key generation and enrollment have finished (section 4).
 
 ### 3. Optional: keep alex's uid map, then reboot
 
