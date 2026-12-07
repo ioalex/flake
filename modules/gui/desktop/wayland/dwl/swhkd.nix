@@ -1,28 +1,25 @@
-{ den, ... }:
-{
+_: {
   den.aspects.gui.swhkd = {
-    provides.to-hosts =
-      { user, ... }:
-      {
-        nixos =
-          { pkgs, ... }:
-          let
-            swhkd = pkgs.callPackage ./_swhkd/package.nix { };
-          in
-          {
-            hardware.uinput.enable = true;
-            users.groups.uinput.members = [ user.userName ];
+    provides.to-hosts = { user, ... }: {
+      nixos =
+        { pkgs, ... }:
+        let
+          swhkd = pkgs.callPackage ./_swhkd/package.nix { };
+        in
+        {
+          hardware.uinput.enable = true;
+          users.groups.uinput.members = [ user.userName ];
 
-            security.wrappers.swhkd = {
-              source = "${swhkd}/bin/swhkd";
-              owner = "root";
-              group = "root";
-              setuid = true;
-            };
-
-            environment.systemPackages = [ swhkd ];
+          security.wrappers.swhkd = {
+            source = "${swhkd}/bin/swhkd";
+            owner = "root";
+            group = "root";
+            setuid = true;
           };
-      };
+
+          environment.systemPackages = [ swhkd ];
+        };
+    };
 
     homeManager =
       {
@@ -34,17 +31,6 @@
       {
         config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
           let
-            target = "dwl-session.target";
-            swhkd = pkgs.callPackage ./_swhkd/package.nix { };
-
-            grim = lib.getExe pkgs.grim;
-            slurp = lib.getExe pkgs.slurp;
-            wlCopy = lib.getExe' pkgs.wl-clipboard "wl-copy";
-            notify = lib.getExe' pkgs.libnotify "notify-send";
-            playerctl = lib.getExe pkgs.playerctl;
-            wpctl = lib.getExe' pkgs.wireplumber "wpctl";
-            systemctl = lib.getExe' pkgs.systemd "systemctl";
-
             changevolume-wob = pkgs.writeShellApplication {
               name = "changevolume-wob";
               runtimeInputs = [
@@ -74,7 +60,23 @@
                 fi
               '';
             };
-
+            colorpicker = pkgs.writeShellApplication {
+              name = "dwl-colorpicker";
+              runtimeInputs = [
+                pkgs.hyprpicker
+                pkgs.wl-clipboard
+                pkgs.libnotify
+              ];
+              text = ''
+                color="$(hyprpicker)"
+                [ -z "$color" ] && exit 0
+                printf '%s' "$color" | wl-copy
+                notify-send -a "colorpicker" -u low -r 9991 -t 2000 "color picked" "$color"
+              '';
+            };
+            grim = lib.getExe pkgs.grim;
+            notify = lib.getExe' pkgs.libnotify "notify-send";
+            playerctl = lib.getExe pkgs.playerctl;
             pmenu = pkgs.writeShellApplication {
               name = "dwl-pmenu";
               runtimeInputs = [
@@ -90,7 +92,9 @@
                 esac
               '';
             };
-
+            screenshotDir = "$HOME/Pictures/Screenshots";
+            slurp = lib.getExe pkgs.slurp;
+            swhkd = pkgs.callPackage ./_swhkd/package.nix { };
             swhkd-help = pkgs.writeShellApplication {
               name = "swhkd-help";
               runtimeInputs = [
@@ -105,23 +109,10 @@
                   | fuzzel -dIw 60
               '';
             };
-
-            colorpicker = pkgs.writeShellApplication {
-              name = "dwl-colorpicker";
-              runtimeInputs = [
-                pkgs.hyprpicker
-                pkgs.wl-clipboard
-                pkgs.libnotify
-              ];
-              text = ''
-                color="$(hyprpicker)"
-                [ -z "$color" ] && exit 0
-                printf '%s' "$color" | wl-copy
-                notify-send -a "colorpicker" -u low -r 9991 -t 2000 "color picked" "$color"
-              '';
-            };
-
-            screenshotDir = "$HOME/Pictures/Screenshots";
+            systemctl = lib.getExe' pkgs.systemd "systemctl";
+            target = "dwl-session.target";
+            wlCopy = lib.getExe' pkgs.wl-clipboard "wl-copy";
+            wpctl = lib.getExe' pkgs.wireplumber "wpctl";
           in
           {
             home.packages = [

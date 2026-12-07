@@ -1,6 +1,6 @@
 {
-  inputs,
   config,
+  inputs,
   lib,
   ...
 }:
@@ -25,8 +25,8 @@ let
   toBrewTap =
     tap:
     let
-      parts = lib.splitString "/" tap;
       owner = builtins.elemAt parts 0;
+      parts = lib.splitString "/" tap;
       repo = builtins.elemAt parts 1;
     in
     "${owner}/${lib.removePrefix "homebrew-" repo}";

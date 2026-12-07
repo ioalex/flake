@@ -1,9 +1,9 @@
 {
+  cask ? pkg,
+  extra ? { },
+  home ? [ ],
   name,
   pkg ? name,
-  cask ? pkg,
-  home ? [ ],
-  extra ? { },
 }:
 let
   llm = inputs': inputs'.llm-agents.packages;

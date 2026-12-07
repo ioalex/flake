@@ -1,8 +1,8 @@
 {
-  lib,
-  rustPlatform,
   fetchFromGitHub,
+  lib,
   pkg-config,
+  rustPlatform,
   scdoc,
   udev,
 }:

@@ -1,4 +1,4 @@
-{ config, ... }:
+_:
 # let
 #   inherit (config.vars) username;
 # in
@@ -11,9 +11,8 @@
       ...
     }:
     let
-      systemctl = "${config.systemd.package}/bin/systemctl";
       sessions = "${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
-
+      systemctl = "${config.systemd.package}/bin/systemctl";
       # Gruvbox 16 ANSI colours
       theme = lib.concatStringsSep ";" [
         "border=yellow"

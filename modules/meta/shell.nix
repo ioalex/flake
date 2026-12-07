@@ -1,20 +1,15 @@
-{
-  perSystem =
-    { config, pkgs, ... }:
-    {
-      devShells.default = pkgs.mkShell {
-        inputsFrom = [
-          config.pre-commit.devShell
-          config.treefmt.build.devShell
-        ];
-        packages = with pkgs; [
-          prek
-          nil
-          just
-          # sops
-          # age
-          # ssh-to-age
-        ];
-      };
+{ inputs, ... }: {
+  flake-file.inputs.make-shell.url = "github:nicknovitski/make-shell";
+
+  imports = [ inputs.make-shell.flakeModules.default ];
+
+  perSystem = { pkgs, ... }: {
+    make-shells.default = {
+      name = "den";
+      packages = with pkgs; [
+        nil
+        just
+      ];
     };
+  };
 }

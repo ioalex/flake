@@ -1,5 +1,4 @@
-{ den, lib, ... }:
-{
+{ den, lib, ... }: {
   den.aspects.boot.splash = {
     includes = [ den.aspects.boot.quiet ];
 

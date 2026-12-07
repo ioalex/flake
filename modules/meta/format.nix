@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+{ inputs, ... }: {
   flake-file.inputs = {
     treefmt = {
       url = "github:numtide/treefmt-nix";
@@ -21,7 +20,7 @@
     inputs.pedantix.flakeModules.default
   ];
 
-  perSystem = _: {
+  perSystem = { config, ... }: {
     treefmt = {
       projectRootFile = "flake.nix";
       programs = {
@@ -83,5 +82,6 @@
         };
       };
     };
+    make-shells.default.inputsFrom = [ config.treefmt.build.devShell ];
   };
 }

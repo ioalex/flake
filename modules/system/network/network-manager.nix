@@ -12,27 +12,25 @@
       ];
     };
 
-    provides.to-users.homeManager =
-      { lib, pkgs, ... }:
-      {
-        config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-          home.packages = [ pkgs.networkmanager_dmenu ];
+    provides.to-users.homeManager = { lib, pkgs, ... }: {
+      config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+        home.packages = [ pkgs.networkmanager_dmenu ];
 
-          xdg.configFile."networkmanager-dmenu/config.ini".text = ''
-            [dmenu]
-            dmenu_command = fuzzel --dmenu
-            compact = True
-            list_saved = True
-            wifi_chars = ▂▄▆█
+        xdg.configFile."networkmanager-dmenu/config.ini".text = ''
+          [dmenu]
+          dmenu_command = fuzzel --dmenu
+          compact = True
+          list_saved = True
+          wifi_chars = ▂▄▆█
 
-            [dmenu_passphrase]
-            obscure = True
+          [dmenu_passphrase]
+          obscure = True
 
-            [editor]
-            terminal = foot
-            gui_if_available = False
-          '';
-        };
+          [editor]
+          terminal = foot
+          gui_if_available = False
+        '';
       };
+    };
   };
 }

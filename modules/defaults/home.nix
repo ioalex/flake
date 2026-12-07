@@ -32,10 +32,10 @@ in
 
         link =
           {
+            force ? true,
+            live ? (source == null),
             path ? null,
             source ? null,
-            live ? (source == null),
-            force ? true,
           }:
           if live then
             if path == null then
@@ -48,9 +48,7 @@ in
           else if source == null then
             throw "dots.link: `source` (a Nix path, e.g. ./_nvim) is required when live = false"
           else
-            {
-              inherit source force;
-            };
+            { inherit force source; };
       in
       {
         options.dots = {

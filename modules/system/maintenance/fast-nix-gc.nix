@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+{ inputs, ... }: {
   flake-file.inputs = {
     fast-nix-gc.url = "github:Mic92/fast-nix-gc";
     fast-nix-gc.inputs.nixpkgs.follows = "nixpkgs";
@@ -7,9 +6,7 @@
   };
 
   den.aspects.maintenance.fastNixGc.nixos = {
-    imports = [
-      inputs.fast-nix-gc.nixosModules.default
-    ];
+    imports = [ inputs.fast-nix-gc.nixosModules.default ];
 
     # disable the standard scheduled garbage collector.
     nix.gc.automatic = false;

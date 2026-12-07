@@ -5,8 +5,8 @@ let
     {
       name,
       on ? "tailnet",
-      user ? vars.username,
       port ? vars.ssh.port,
+      user ? vars.username,
     }:
     {
       HostName = "${name}.${if on == "domain" then vars.domain else vars.tailnet}";
@@ -71,9 +71,7 @@ in
             StrictHostKeyChecking = "ask";
             Compression = false;
           }
-          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-            UseKeychain = true;
-          };
+          // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin { UseKeychain = true; };
         };
       };
 

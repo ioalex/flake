@@ -12,7 +12,9 @@
           listToAttrs
           mapAttrsToList
           ;
-
+        associations = listToAttrs (
+          flatten (mapAttrsToList (key: map (type: attrsets.nameValuePair type defaultApps."${key}")) mimeMap)
+        );
         defaultApps = {
           text = [ "nvim.desktop" ];
           image = [ "imv-dir.desktop" ];
@@ -30,7 +32,6 @@
           discord = [ "vesktop.desktop" ];
           slack = [ "slack.desktop" ];
         };
-
         mimeMap = {
           text = [
             "text/plain"
@@ -203,10 +204,6 @@
           discord = [ "x-scheme-handler/discord" ];
           slack = [ "x-scheme-handler/slack" ];
         };
-
-        associations = listToAttrs (
-          flatten (mapAttrsToList (key: map (type: attrsets.nameValuePair type defaultApps."${key}")) mimeMap)
-        );
       in
       {
         xdg.mimeApps = {

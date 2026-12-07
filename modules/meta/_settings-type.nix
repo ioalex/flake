@@ -2,19 +2,12 @@
 let
   inherit (lib) mkOption types;
   inherit (den.lib.aspects.fx.keyClassification) isStructuralKey;
-
-  reserved = k: (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
-  skipKey = isRoot: k: isStructuralKey k || (!isRoot && reserved k);
-
-  hasOptions =
-    v:
-    builtins.isAttrs v && (v._type or null == "option" || lib.any hasOptions (builtins.attrValues v));
   collides =
     isRoot: k: v:
     !isRoot && reserved k && builtins.isAttrs v && hasOptions (v.settings or { });
-
-  reshape = raw: if raw ? options || raw ? config || raw ? imports then raw else { options = raw; };
-
+  hasOptions =
+    v:
+    builtins.isAttrs v && (v._type or null == "option" || lib.any hasOptions (builtins.attrValues v));
   hasSettingsDeep =
     isRoot: node:
     builtins.isAttrs node
@@ -28,15 +21,14 @@ let
         (!(skipKey isRoot k) && hasSettingsDeep false v) || collides isRoot k v
       ) (builtins.attrNames node)
     );
-
   nodeModule =
     path: node:
     let
-      isRoot = path == [ ];
-      own = reshape (node.settings or { });
       children = lib.filterAttrs (
         k: v: (!(skipKey isRoot k) && builtins.isAttrs v && hasSettingsDeep false v) || collides isRoot k v
       ) node;
+      isRoot = path == [ ];
+      own = reshape (node.settings or { });
     in
     {
       imports = own.imports or [ ];
@@ -61,5 +53,8 @@ let
             }
         ) children;
     };
+  reserved = k: (den.classes or { }) ? ${k} || (den.quirks or { }) ? ${k};
+  reshape = raw: if raw ? options || raw ? config || raw ? imports then raw else { options = raw; };
+  skipKey = isRoot: k: isStructuralKey k || (!isRoot && reserved k);
 in
 types.submodule (nodeModule [ ] (den.aspects or { }))

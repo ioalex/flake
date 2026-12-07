@@ -2,13 +2,13 @@
 let
   inherit (den.aspects)
     boot
-    hardware
-    security
-    networking
     desktop
+    hardware
+    networking
+    profiles
+    security
     services
     theme
-    profiles
     ;
 in
 {

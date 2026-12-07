@@ -778,7 +778,17 @@ matches:
     replace: subpoena
     propagate_case: true
     word: true
-  - triggers: [subsintley, sucinctley, sucinctly, sercinctly, susincltly, sersincltly, susincltley, sersinctly]
+  - triggers:
+      [
+        subsintley,
+        sucinctley,
+        sucinctly,
+        sercinctly,
+        susincltly,
+        sersincltly,
+        susincltley,
+        sersinctly,
+      ]
     replace: succinctly
     propagate_case: true
     word: true

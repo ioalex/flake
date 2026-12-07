@@ -2,11 +2,17 @@
   den.aspects.cli.rtorrent.homeManager =
     { config, lib, ... }:
     let
-      home = config.home.homeDirectory;
       downloads = "${home}/Downloads";
-      torrents = "${downloads}/Torrents";
-      session = "${home}/.local/share/rtorrent/session";
-      version = config.programs.rtorrent.package.version;
+      encryptionBlock =
+        if lib.versionAtLeast version "0.16.18" then
+          ''
+            protocol.encryption.set = prefer
+          ''
+        else
+          ''
+            protocol.encryption.set = allow_incoming,try_outgoing,enable_retry
+          '';
+      home = config.home.homeDirectory;
       listenBlock =
         if lib.versionAtLeast version "0.16.20" then
           ''
@@ -18,15 +24,9 @@
             network.port_range.set = 50000-50000
             network.port_random.set = no
           '';
-      encryptionBlock =
-        if lib.versionAtLeast version "0.16.18" then
-          ''
-            protocol.encryption.set = prefer
-          ''
-        else
-          ''
-            protocol.encryption.set = allow_incoming,try_outgoing,enable_retry
-          '';
+      session = "${home}/.local/share/rtorrent/session";
+      torrents = "${downloads}/Torrents";
+      version = config.programs.rtorrent.package.version;
     in
     {
       programs.rtorrent = {

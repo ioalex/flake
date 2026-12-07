@@ -1,8 +1,7 @@
-{ lib, ... }:
-{
+{ lib, ... }: {
   den.aspects.defaults.nixosUserGroups.includes = [
     (
-      { host, user, ... }:
+      { host, ... }:
       lib.optionalAttrs (host.class == "nixos") {
         user.extraGroups = [
           "video"

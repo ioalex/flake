@@ -1,4 +1,4 @@
-{ den, config, ... }:
+{ config, den, ... }:
 let
   hostname = "atlas";
   username = config.vars.username;
@@ -38,7 +38,7 @@ in
 
       networking.tailscaleExitNode
 
-      # boot.secureBoot # enable after a plain first install
+      boot.secureBoot
 
       hardware.bluetooth
       hardware.upower
@@ -47,14 +47,12 @@ in
       tuning.ananicy
     ];
 
-    nixos =
-      { pkgs, ... }:
-      {
-        boot.kernelPackages = pkgs.linuxPackages_zen;
-        networking.sshInterfaces = [
-          "wlp11s0"
-          "eno1"
-        ];
-      };
+    nixos = { pkgs, ... }: {
+      boot.kernelPackages = pkgs.linuxPackages_zen;
+      networking.sshInterfaces = [
+        "wlp11s0"
+        "eno1"
+      ];
+    };
   };
 }

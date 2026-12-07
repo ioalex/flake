@@ -1,17 +1,15 @@
 {
-  den.aspects.atlas.nixos =
-    { lib, modulesPath, ... }:
-    {
-      imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
+  den.aspects.atlas.nixos = { lib, modulesPath, ... }: {
+    imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
 
-      boot.initrd.availableKernelModules = [
-        "nvme"
-        "xhci_pci"
-        "ahci"
-        "usbhid"
-        "usb_storage"
-        "sd_mod"
-      ];
-      hardware.enableRedistributableFirmware = lib.mkDefault true;
-    };
+    boot.initrd.availableKernelModules = [
+      "nvme"
+      "xhci_pci"
+      "ahci"
+      "usbhid"
+      "usb_storage"
+      "sd_mod"
+    ];
+    hardware.enableRedistributableFirmware = lib.mkDefault true;
+  };
 }

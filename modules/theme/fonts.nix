@@ -33,90 +33,86 @@ in
   den.aspects.theme.fonts = {
     includes = [ (den.batteries.unfree [ "apple-color-emoji" ]) ];
 
-    nixos =
-      { pkgs, ... }:
-      {
-        stylix = {
-          fonts.sansSerif = {
-            package = pkgs.overpass;
-            name = "Overpass";
-          };
-          fonts.serif = {
-            package = pkgs.eb-garamond;
-            name = "EB Garamond";
-          };
-          fonts.monospace = {
-            package = pkgs.nerd-fonts.jetbrains-mono;
-            name = "JetBrainsMono Nerd Font";
-          };
-          fonts.emoji = {
-            package = appleColorEmojiForLinux pkgs;
-            name = "Apple Color Emoji";
-          };
-          targets.font-packages.enable = true;
-          targets.fontconfig.enable = true;
+    nixos = { pkgs, ... }: {
+      stylix = {
+        fonts.sansSerif = {
+          package = pkgs.overpass;
+          name = "Overpass";
         };
-        fonts.packages = [ pkgs.nerd-fonts.symbols-only ];
-        fonts.fontconfig = {
-          antialias = true;
-          hinting = {
-            enable = true;
-            style = "slight";
-          };
-          subpixel.rgba = "none";
-          # fallbacks Stylix defaultFonts don't cover
-          localConf = ''
-            <fontconfig>
-              <alias>
+        fonts.serif = {
+          package = pkgs.eb-garamond;
+          name = "EB Garamond";
+        };
+        fonts.monospace = {
+          package = pkgs.nerd-fonts.jetbrains-mono;
+          name = "JetBrainsMono Nerd Font";
+        };
+        fonts.emoji = {
+          package = appleColorEmojiForLinux pkgs;
+          name = "Apple Color Emoji";
+        };
+        targets.font-packages.enable = true;
+        targets.fontconfig.enable = true;
+      };
+      fonts.packages = [ pkgs.nerd-fonts.symbols-only ];
+      fonts.fontconfig = {
+        antialias = true;
+        hinting = {
+          enable = true;
+          style = "slight";
+        };
+        subpixel.rgba = "none";
+        # fallbacks Stylix defaultFonts don't cover
+        localConf = ''
+          <fontconfig>
+            <alias>
+              <family>Overpass</family>
+              <prefer>
                 <family>Overpass</family>
-                <prefer>
-                  <family>Overpass</family>
-                  <family>Symbols Nerd Font</family>
-                  <family>Apple Color Emoji</family>
-                </prefer>
-              </alias>
-              <alias>
+                <family>Symbols Nerd Font</family>
+                <family>Apple Color Emoji</family>
+              </prefer>
+            </alias>
+            <alias>
+              <family>EB Garamond</family>
+              <prefer>
                 <family>EB Garamond</family>
-                <prefer>
-                  <family>EB Garamond</family>
-                  <family>Symbols Nerd Font</family>
-                  <family>Apple Color Emoji</family>
-                </prefer>
-              </alias>
-              <alias binding="strong">
-                <family>Noto Color Emoji</family>
-                <prefer>
-                  <family>Apple Color Emoji</family>
-                </prefer>
-              </alias>
-            </fontconfig>
-          '';
-        };
+                <family>Symbols Nerd Font</family>
+                <family>Apple Color Emoji</family>
+              </prefer>
+            </alias>
+            <alias binding="strong">
+              <family>Noto Color Emoji</family>
+              <prefer>
+                <family>Apple Color Emoji</family>
+              </prefer>
+            </alias>
+          </fontconfig>
+        '';
       };
+    };
 
-    darwin =
-      { pkgs, ... }:
-      {
-        stylix = {
-          fonts.sansSerif = {
-            package = pkgs.overpass;
-            name = "Overpass";
-          };
-          fonts.serif = {
-            package = pkgs.eb-garamond;
-            name = "EB Garamond";
-          };
-          fonts.monospace = {
-            package = pkgs.nerd-fonts.jetbrains-mono;
-            name = "JetBrainsMono Nerd Font";
-          };
-          fonts.emoji = {
-            package = systemEmojiPlaceholder pkgs;
-            name = "Apple Color Emoji";
-          };
-          targets.font-packages.enable = true;
+    darwin = { pkgs, ... }: {
+      stylix = {
+        fonts.sansSerif = {
+          package = pkgs.overpass;
+          name = "Overpass";
         };
-        fonts.packages = [ pkgs.nerd-fonts.symbols-only ];
+        fonts.serif = {
+          package = pkgs.eb-garamond;
+          name = "EB Garamond";
+        };
+        fonts.monospace = {
+          package = pkgs.nerd-fonts.jetbrains-mono;
+          name = "JetBrainsMono Nerd Font";
+        };
+        fonts.emoji = {
+          package = systemEmojiPlaceholder pkgs;
+          name = "Apple Color Emoji";
+        };
+        targets.font-packages.enable = true;
       };
+      fonts.packages = [ pkgs.nerd-fonts.symbols-only ];
+    };
   };
 }

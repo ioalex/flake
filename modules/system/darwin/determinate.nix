@@ -1,8 +1,4 @@
-{
-  config,
-  inputs,
-  ...
-}:
+{ config, inputs, ... }:
 let
   inherit (config) vars;
 in
@@ -13,9 +9,7 @@ in
   };
 
   den.aspects.macos.determinateNix.darwin = {
-    imports = [
-      inputs.determinate.darwinModules.default
-    ];
+    imports = [ inputs.determinate.darwinModules.default ];
 
     determinateNix = {
       enable = true;

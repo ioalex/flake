@@ -1,7 +1,7 @@
 {
   config,
-  lib,
   den,
+  lib,
   ...
 }:
 let
@@ -31,9 +31,7 @@ in
   };
 
   den.default = {
-    includes = [
-      den.batteries.inputs'
-    ];
+    includes = [ den.batteries.inputs' ];
 
     nixos.system.stateVersion = lib.mkDefault config.vars.stateVersion;
     homeManager.home.stateVersion = lib.mkDefault config.vars.stateVersion;

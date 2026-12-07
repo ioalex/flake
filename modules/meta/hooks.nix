@@ -31,5 +31,6 @@
         };
       };
     };
+    make-shells.default.inputsFrom = [ config.pre-commit.devShell ];
   };
 }

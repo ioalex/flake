@@ -1,8 +1,8 @@
-{ den, config, ... }:
+{ config, den, ... }:
 let
   inherit (den.aspects) profiles services;
   inherit (config) vars;
-  username = vars.username;
+  inherit (vars) username;
 in
 {
   den.aspects.${username} = {
@@ -16,15 +16,13 @@ in
       services.syncthing
     ];
 
-    user.openssh.authorizedKeys.keys = [
-      (builtins.readFile ./id_ed25519.pub)
-    ];
+    user.openssh.authorizedKeys.keys = [ (builtins.readFile ./id_ed25519.pub) ];
 
     homeManager.programs.git = {
       settings = {
         user = {
           name = vars.fullName;
-          email = vars.email;
+          inherit (vars) email;
         };
         github.user = "ioalex";
       };

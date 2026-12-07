@@ -48,7 +48,7 @@ in
       rmpc
     ];
 
-    homeManager = { pkgs, lib, ... }: {
+    homeManager = { lib, pkgs, ... }: {
       home.packages =
         (with pkgs; [
           manix

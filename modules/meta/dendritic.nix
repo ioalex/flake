@@ -1,9 +1,4 @@
-{
-  lib,
-  inputs,
-  ...
-}:
-{
+{ inputs, ... }: {
   flake-file.inputs = {
     import-tree.url = "github:denful/import-tree";
     flake-file.url = "github:denful/flake-file";

@@ -7,32 +7,18 @@
       ...
     }:
     let
-      dockerRanges = [ "172.16.0.0/12" ];
-      restrictedSubnets = [ "172.31.19.0/24" ];
-      restrictedSubnets6 = [ ];
-      lanRanges = [
-        "192.168.0.0/16"
-        "10.0.0.0/8"
-        "169.254.0.0/16"
-      ];
-      lanAllowedSubnets = [ "172.31.2.0/24" ];
       addressPools = [
         "172.16.0.0/13"
         "172.24.0.0/14"
         "172.28.0.0/15"
         "172.30.0.0/16"
       ];
-      poolSize = 24;
-      allowQuic = false; # udp 443 (HTTP/3)
       allowNtp = false; # udp 123
-      logDrops = false;
-      pinAddressPool = true;
-      trustedInterface = "tailscale0";
+      allowQuic = false; # udp 443 (HTTP/3)
       bridgeInterfaces = [
         "docker0"
         "br-+"
       ];
-      dockerRanges6 = [ "fc00::/7" ];
       dnsAllowed = [
         {
           proto = "udp";
@@ -43,6 +29,14 @@
           port = 53;
         } # DNS over TCP
       ];
+      dockerRanges = [ "172.16.0.0/12" ];
+      dockerRanges6 = [ "fc00::/7" ];
+      drop =
+        match:
+        lib.optionalString logDrops (
+          rule "${match} -m limit --limit 5/min --limit-burst 10 -j LOG --log-prefix \"docker-user-drop: \" --log-level 4\n"
+        )
+        + rule "${match} -j DROP";
       egressAllowed = [
         {
           proto = "tcp";
@@ -58,27 +52,14 @@
         proto = "udp";
         port = 123;
       };
-
-      rule = r: "-A DOCKER-USER ${r}";
-
-      drop =
-        match:
-        lib.optionalString logDrops (
-          rule "${match} -m limit --limit 5/min --limit-burst 10 -j LOG --log-prefix \"docker-user-drop: \" --log-level 4\n"
-        )
-        + rule "${match} -j DROP";
-
       forBridges = f: lib.concatMapStringsSep "\n" f bridgeInterfaces;
       forEach = xs: f: lib.concatMapStringsSep "\n" f xs;
-
-      restrictedRules = ranges: bridge: subnet: ''
-        ${forEach ranges (d: rule "-i ${bridge} -s ${subnet} -d ${d} -j RETURN")}
-        ${forEach egressAllowed (
-          e: rule "-i ${bridge} -s ${subnet} -p ${e.proto} --dport ${toString e.port} -j RETURN"
-        )}
-        ${drop "-i ${bridge} -s ${subnet}"}
-      '';
-
+      lanAllowedSubnets = [ "172.31.2.0/24" ];
+      lanRanges = [
+        "192.168.0.0/16"
+        "10.0.0.0/8"
+        "169.254.0.0/16"
+      ];
       lanRules = bridge: ''
         ${forEach lanRanges (
           l:
@@ -91,7 +72,19 @@
         )}
         ${forEach lanRanges (l: drop "-i ${bridge} -d ${l}")}
       '';
-
+      logDrops = false;
+      pinAddressPool = true;
+      poolSize = 24;
+      restrictedRules = ranges: bridge: subnet: ''
+        ${forEach ranges (d: rule "-i ${bridge} -s ${subnet} -d ${d} -j RETURN")}
+        ${forEach egressAllowed (
+          e: rule "-i ${bridge} -s ${subnet} -p ${e.proto} --dport ${toString e.port} -j RETURN"
+        )}
+        ${drop "-i ${bridge} -s ${subnet}"}
+      '';
+      restrictedSubnets = [ "172.31.19.0/24" ];
+      restrictedSubnets6 = [ ];
+      rule = r: "-A DOCKER-USER ${r}";
       rules4 = ''
         *filter
         :DOCKER-USER - [0:0]
@@ -104,7 +97,7 @@
         ${drop ""}
         COMMIT
       '';
-
+      rules4File = pkgs.writeText "docker-user-v4.rules" rules4;
       rules6 = ''
         *filter
         :DOCKER-USER - [0:0]
@@ -117,9 +110,8 @@
         ${drop ""}
         COMMIT
       '';
-
-      rules4File = pkgs.writeText "docker-user-v4.rules" rules4;
       rules6File = pkgs.writeText "docker-user-v6.rules" rules6;
+      trustedInterface = "tailscale0";
     in
     {
       assertions = [

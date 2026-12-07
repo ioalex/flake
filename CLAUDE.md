@@ -61,4 +61,4 @@ Common recipes: `just write-flake`, `just eval`, `just check`, `just fmt`, `just
 
 ## Open work (details in the handover)
 
-sops wiring (the aspect exists but is not included anywhere), restic and snapper backups focused on `@srv`, git init and CI, personal scripts (`cli.scripts` points at a missing `_bin`), dwl `config.h`, niri `DP-1` mode after first boot, mpv Anime4K shaders and the Helvetica font.
+sops secrets (wiring and `security.sopsPasswords` are done, see `docs/sops.md`: still to do are atlas's host key and a git-tracked `secrets/atlas.yaml` with `root-password` and `alex-password`), restic and snapper backups focused on `@srv`, git init and CI, personal scripts (`cli.scripts` points at a missing `_bin`), dwl `config.h`, niri `DP-1` mode after first boot, mpv Anime4K shaders and the Helvetica font.

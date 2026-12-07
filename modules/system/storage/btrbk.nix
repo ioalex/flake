@@ -1,5 +1,4 @@
-{ lib, ... }:
-{
+{ lib, ... }: {
   den.aspects.storage.btrbk.includes = [
     (
       { host, ... }:

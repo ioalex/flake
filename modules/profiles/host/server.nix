@@ -1,5 +1,4 @@
-{ den, lib, ... }:
-{
+{ den, lib, ... }: {
   den.aspects.profiles.hosts.server.includes = [
     den.aspects.virtualisation.docker
 

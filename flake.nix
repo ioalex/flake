@@ -100,6 +100,9 @@
       url = "github:lyraphase/homebrew-pcloud";
       flake = false;
     };
+    make-shell = {
+      url = "github:nicknovitski/make-shell";
+    };
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
       inputs.nixpkgs.follows = "nixpkgs";

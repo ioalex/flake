@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+{ inputs, ... }: {
   flake-file.inputs.nix-vscode-extensions = {
     url = "github:nix-community/nix-vscode-extensions";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -9,21 +8,19 @@
     homeManager =
       { lib, pkgs, ... }:
       let
+        csharp = lib.attrByPath [ "muhammad-sammy" "csharp" ] null ovsx;
         nve = inputs.nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system};
-
+        ovsx =
+          if pkgs.stdenv.hostPlatform.isLinux then
+            (nve.forVSCodeVersion (toEngine pkgs.vscodium.version)).open-vsx
+          else
+            nve.open-vsx;
         toEngine =
           v:
           let
             parts = lib.splitString "." v;
           in
           "${builtins.elemAt parts 0}.${builtins.elemAt parts 1}.0";
-
-        ovsx =
-          if pkgs.stdenv.hostPlatform.isLinux then
-            (nve.forVSCodeVersion (toEngine pkgs.vscodium.version)).open-vsx
-          else
-            nve.open-vsx;
-        csharp = lib.attrByPath [ "muhammad-sammy" "csharp" ] null ovsx;
       in
       {
         programs.vscodium = {

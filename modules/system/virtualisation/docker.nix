@@ -1,5 +1,4 @@
-{ den, lib, ... }:
-{
+{ den, lib, ... }: {
   den.aspects.virtualisation.docker = {
     nixos = {
       virtualisation.docker = {

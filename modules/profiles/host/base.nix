@@ -2,10 +2,10 @@
 let
   inherit (den.aspects)
     defaults
-    security
-    networking
-    tuning
     maintenance
+    networking
+    security
+    tuning
     ;
 in
 {
@@ -19,6 +19,8 @@ in
       security.sudo
       security.pam
       security.hardening
+      security.sops
+      security.sopsPasswords
 
       networking.firewall
       networking.ssh
@@ -36,11 +38,9 @@ in
       maintenance.fastNixGc
     ];
 
-    nixos =
-      { lib, pkgs, ... }:
-      {
-        programs.git.enable = true;
-        boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
-      };
+    nixos = { lib, pkgs, ... }: {
+      programs.git.enable = true;
+      boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
+    };
   };
 }

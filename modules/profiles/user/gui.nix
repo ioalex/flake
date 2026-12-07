@@ -1,11 +1,11 @@
 { den, ... }:
 let
   inherit (den.aspects)
-    gui
     documents
-    messaging
-    media
     finance
+    gui
+    media
+    messaging
     services
     ;
 in

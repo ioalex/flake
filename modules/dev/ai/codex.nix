@@ -1,3 +1,1 @@
-import ./_app.nix {
-  name = "codex";
-}
+import ./_app.nix { name = "codex"; }

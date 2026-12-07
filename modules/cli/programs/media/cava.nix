@@ -1,5 +1,4 @@
-{ inputs, ... }:
-{
+{ inputs, ... }: {
   den.aspects.cli.cava.homeManager =
     { lib, pkgs, ... }:
     let

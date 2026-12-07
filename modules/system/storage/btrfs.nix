@@ -1,22 +1,15 @@
 { den, lib, ... }:
 let
-  opts = [
-    "compress=zstd:1"
-    "noatime"
-  ];
-
-  subvol = mountpoint: {
-    inherit mountpoint;
-    mountOptions = opts;
-  };
-
   ceilSqrt =
     n:
     let
       go = r: if r * r >= n then r else go (r + 1);
     in
     if n <= 0 then 0 else go 1;
-
+  opts = [
+    "compress=zstd:1"
+    "noatime"
+  ];
   parseSwapGiB =
     size:
     let
@@ -26,7 +19,10 @@ let
       throw "storage.btrfsLayout: settings.storage.btrfsLayout.swapSize must look like \"72G\" (got ${size})"
     else
       lib.toInt (builtins.head m);
-
+  subvol = mountpoint: {
+    inherit mountpoint;
+    mountOptions = opts;
+  };
   # cfg is host.settings.storage.btrfsLayout.
   swapfileGiB =
     cfg:
@@ -40,7 +36,6 @@ let
       if cfg.hibernate then ram + root else lib.max 4 root
     else
       16;
-
   swapfileSize = cfg: if cfg.swapSize != null then cfg.swapSize else "${toString (swapfileGiB cfg)}G";
 in
 {
@@ -98,9 +93,9 @@ in
     (
       { host, ... }:
       let
+        inherit (cfg) disk serial;
         cfg = host.settings.storage.btrfsLayout;
         impermanent = host.settings.storage.impermanence.enable;
-        inherit (cfg) disk serial;
         protected = cfg.protectedSerials;
       in
       {
@@ -168,9 +163,7 @@ in
                         };
                       };
                     }
-                    // lib.optionalAttrs impermanent {
-                      "@persist" = subvol "/persist";
-                    };
+                    // lib.optionalAttrs impermanent { "@persist" = subvol "/persist"; };
                   };
                 };
               };

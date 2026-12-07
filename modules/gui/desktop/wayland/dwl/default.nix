@@ -1,10 +1,8 @@
 { den, ... }:
 let
-  target = "dwl-session.target";
-
-  wallpaper = "/home/alex/Pictures/Wallpapers/current.jpg";
-
   ipc = false;
+  target = "dwl-session.target";
+  wallpaper = "/home/alex/Pictures/Wallpapers/current.jpg";
 in
 {
   den.aspects.gui.dwl = {
@@ -16,53 +14,22 @@ in
       swhkd
     ];
 
-    provides.to-hosts.nixos =
-      { pkgs, ... }:
-      {
-        programs.dwl = {
-          enable = true;
-          # Your patched build: keep config.h in modules/gui/wayland/_dwl/
-          # (import-tree skips `_` dirs) and point the package at it:
-          # package = pkgs.dwl.override { configH = ./_dwl/config.h; };
-        };
-
-        xdg.portal.wlr.enable = true;
-
-        security.pam.services.waylock = { };
+    provides.to-hosts.nixos = _: {
+      programs.dwl = {
+        enable = true;
+        # Your patched build: keep config.h in modules/gui/wayland/_dwl/
+        # (import-tree skips `_` dirs) and point the package at it:
+        # package = pkgs.dwl.override { configH = ./_dwl/config.h; };
       };
+
+      xdg.portal.wlr.enable = true;
+
+      security.pam.services.waylock = { };
+    };
 
     homeManager =
       { lib, pkgs, ... }:
       let
-        dwlb = lib.getExe pkgs.dwlb;
-        wlopm = lib.getExe pkgs.wlopm;
-
-        lock = pkgs.writeShellScriptBin "dwl-lock" ''
-          ${pkgs.procps}/bin/pgrep -x waylock >/dev/null && exit 0
-          exec ${lib.getExe pkgs.waylock} -fork-on-lock \
-            -init-color 0x282828 -input-color 0x504945 -fail-color 0xcc241d
-        '';
-
-        idleLock = pkgs.writeShellScript "dwl-idle-lock" ''
-          ${lib.getExe pkgs.playerctl} status 2>/dev/null | ${pkgs.gnugrep}/bin/grep -q Playing && exit 0
-          exec ${lib.getExe lock}
-        '';
-
-        status = pkgs.writeShellApplication {
-          name = "dwlb-status";
-          runtimeInputs = [
-            pkgs.coreutils
-            pkgs.gawk
-          ];
-          text = ''
-            while :; do
-              mem="$(awk '/MemTotal/ {t=$2} /MemAvailable/ {a=$2} END {printf "%.1fG", (t-a)/1048576}' /proc/meminfo)"
-              printf '%s | %s\n' "$mem" "$(date '+%a %d %b %H:%M')"
-              sleep 20
-            done
-          '';
-        };
-
         barFlags = [
           "-font"
           "JetBrainsMono Nerd Font Mono:size=11"
@@ -87,7 +54,39 @@ in
           "-middle-bg-color-selected"
           "#3c3836"
         ];
-
+        clipPicker = pkgs.writeShellApplication {
+          name = "cliphist-fuzzel";
+          runtimeInputs = with pkgs; [
+            cliphist
+            fuzzel
+            wl-clipboard
+          ];
+          text = "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy";
+        };
+        dwlb = lib.getExe pkgs.dwlb;
+        idleLock = pkgs.writeShellScript "dwl-idle-lock" ''
+          ${lib.getExe pkgs.playerctl} status 2>/dev/null | ${pkgs.gnugrep}/bin/grep -q Playing && exit 0
+          exec ${lib.getExe lock}
+        '';
+        lock = pkgs.writeShellScriptBin "dwl-lock" ''
+          ${pkgs.procps}/bin/pgrep -x waylock >/dev/null && exit 0
+          exec ${lib.getExe pkgs.waylock} -fork-on-lock \
+            -init-color 0x282828 -input-color 0x504945 -fail-color 0xcc241d
+        '';
+        status = pkgs.writeShellApplication {
+          name = "dwlb-status";
+          runtimeInputs = [
+            pkgs.coreutils
+            pkgs.gawk
+          ];
+          text = ''
+            while :; do
+              mem="$(awk '/MemTotal/ {t=$2} /MemAvailable/ {a=$2} END {printf "%.1fG", (t-a)/1048576}' /proc/meminfo)"
+              printf '%s | %s\n' "$mem" "$(date '+%a %d %b %H:%M')"
+              sleep 20
+            done
+          '';
+        };
         unit = description: service: {
           Unit = {
             Description = description;
@@ -101,16 +100,7 @@ in
           // service;
           Install.WantedBy = [ target ];
         };
-
-        clipPicker = pkgs.writeShellApplication {
-          name = "cliphist-fuzzel";
-          runtimeInputs = with pkgs; [
-            cliphist
-            fuzzel
-            wl-clipboard
-          ];
-          text = "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy";
-        };
+        wlopm = lib.getExe pkgs.wlopm;
       in
       {
         home.packages = [

@@ -134,6 +134,66 @@ root-diff:
     echo ""
     echo "$(wc -l <"$out") paths; full list in $out"
 
+# Create or edit secrets/<name>.yaml (alex, atlas or mbp) | usage: just secrets-edit atlas
+[group("secrets")]
+secrets-edit name:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
+    sops=(sops)
+    command -v sops >/dev/null || sops=(nix run nixpkgs#sops --)
+    "${sops[@]}" "secrets/{{ name }}.yaml"
+
+# Re-encrypt every secrets file to the recipients now in .sops.yaml (asks to confirm)
+[group("secrets")]
+secrets-updatekeys:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
+    sops=(sops)
+    command -v sops >/dev/null || sops=(nix run nixpkgs#sops --)
+    shopt -s nullglob
+    files=(secrets/*.yaml)
+    if [[ ${#files[@]} -eq 0 ]]; then
+      echo "No secrets/*.yaml files yet."
+      exit 0
+    fi
+    for f in "${files[@]}"; do
+      echo "=== $f ==="
+      "${sops[@]}" updatekeys "$f"
+    done
+
+# Print an age recipient from an SSH public key (default: alex's, from the repo)
+[group("secrets")]
+secrets-age-pub pubkey="modules/users/id_ed25519.pub":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    s2a=(ssh-to-age)
+    command -v ssh-to-age >/dev/null || s2a=(nix run nixpkgs#ssh-to-age --)
+    "${s2a[@]}" -i "{{ pubkey }}"
+
+# Write ~/.config/sops/age/keys.txt from your passphrase-protected SSH key (refuses to overwrite)
+[group("secrets")]
+secrets-init-key ssh_key="~/.ssh/id_ed25519":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    key="${HOME}/.config/sops/age/keys.txt"
+    ssh_key="{{ ssh_key }}"
+    ssh_key="${ssh_key/#\~/$HOME}"
+    if [[ -e "$key" ]]; then
+      echo "$key already exists; not overwriting."
+      exit 1
+    fi
+    s2a=(ssh-to-age)
+    command -v ssh-to-age >/dev/null || s2a=(nix run nixpkgs#ssh-to-age --)
+    read -rsp "Passphrase for $ssh_key (empty if none): " pass
+    echo
+    install -d -m 0700 "$(dirname "$key")"
+    ( umask 077; SSH_TO_AGE_PASSPHRASE="$pass" "${s2a[@]}" -private-key -i "$ssh_key" >"$key" )
+    chmod 600 "$key"
+    echo "Wrote $key. Public recipient (must match &alex in .sops.yaml):"
+    "${s2a[@]}" -i "${ssh_key}.pub"
+
 # Bootstrap Nix on a non-NixOS machine. Skips if nix is already on PATH.
 # Runs the Determinate Nix installer (a remote script that uses sudo).
 [group("install")]

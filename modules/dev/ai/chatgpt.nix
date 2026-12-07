@@ -1,3 +1,1 @@
-import ./_app.nix {
-  name = "chatgpt";
-}
+import ./_app.nix { name = "chatgpt"; }

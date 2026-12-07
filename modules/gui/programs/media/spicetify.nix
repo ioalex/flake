@@ -6,16 +6,10 @@
   };
 
   den.aspects.media.spicetify = {
-    includes = [
-      (den.batteries.unfree [ "spotify" ])
-    ];
+    includes = [ (den.batteries.unfree [ "spotify" ]) ];
 
     homeManager =
-      {
-        pkgs,
-        lib,
-        ...
-      }:
+      { lib, pkgs, ... }:
       let
         spicePkgs = inputs.spicetify.legacyPackages.${pkgs.stdenv.hostPlatform.system};
       in
