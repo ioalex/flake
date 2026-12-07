@@ -15,24 +15,28 @@
           VISUAL = "nvim";
         };
 
-        xdg.configFile."bob/config.json".source = (pkgs.formats.json { }).generate "bob-config.json" {
-          enable_nightly_info = true;
-          downloads_location = "${config.home.homeDirectory}/.local/share/bob/";
-          installation_location = "${config.home.homeDirectory}/.local/share/neovim";
-        };
+        xdg = {
+          configFile = {
+            "bob/config.json".source = (pkgs.formats.json { }).generate "bob-config.json" {
+              enable_nightly_info = true;
+              downloads_location = "${config.home.homeDirectory}/.local/share/bob/";
+              installation_location = "${config.home.homeDirectory}/.local/share/neovim";
+            };
 
-        xdg.configFile.nvim = config.dots.live "modules/dev/editors/_nvim";
+            nvim = config.dots.live "modules/dev/editors/_nvim";
+          };
 
-        xdg.desktopEntries.nvim = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-          name = "Neovim";
-          genericName = "Text Editor";
-          exec = "foot -e nvim %F";
-          terminal = false;
-          mimeType = [ "text/plain" ];
-          categories = [
-            "Utility"
-            "TextEditor"
-          ];
+          desktopEntries.nvim = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+            name = "Neovim";
+            genericName = "Text Editor";
+            exec = "foot -e nvim %F";
+            terminal = false;
+            mimeType = [ "text/plain" ];
+            categories = [
+              "Utility"
+              "TextEditor"
+            ];
+          };
         };
       };
 

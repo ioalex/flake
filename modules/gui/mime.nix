@@ -1,6 +1,3 @@
-# Default MIME associations for the Linux desktop (xdg.mimeApps is a no-op
-# on Darwin). Included from profiles.users.linuxDesktop; also gated here
-# so a later include cannot turn it on for mbp.
 {
   den.aspects.gui.mimeApps.homeManager =
     { lib, pkgs, ... }:
@@ -206,13 +203,15 @@
         };
       in
       {
-        xdg.mimeApps = {
-          enable = true;
-          associations.added = associations;
-          defaultApplications = associations;
+        xdg = {
+          mimeApps = {
+            enable = true;
+            associations.added = associations;
+            defaultApplications = associations;
+          };
+          configFile."mimeapps.list".force = true;
+          dataFile."applications/mimeapps.list".force = true;
         };
-        xdg.configFile."mimeapps.list".force = true;
-        xdg.dataFile."applications/mimeapps.list".force = true;
       }
     );
 }

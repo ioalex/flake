@@ -1,8 +1,12 @@
 { den, inputs, ... }: {
   flake-file.inputs = {
-    spicetify.url = "github:Gerg-L/spicetify-nix";
-    spicetify.inputs.nixpkgs.follows = "nixpkgs";
-    spicetify.inputs.systems.follows = "systems";
+    spicetify = {
+      url = "github:Gerg-L/spicetify-nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        systems.follows = "systems";
+      };
+    };
   };
 
   den.aspects.media.spicetify = {

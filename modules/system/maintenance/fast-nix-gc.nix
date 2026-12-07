@@ -1,8 +1,12 @@
 { inputs, ... }: {
   flake-file.inputs = {
-    fast-nix-gc.url = "github:Mic92/fast-nix-gc";
-    fast-nix-gc.inputs.nixpkgs.follows = "nixpkgs";
-    fast-nix-gc.inputs.nix-darwin.follows = "darwin";
+    fast-nix-gc = {
+      url = "github:Mic92/fast-nix-gc";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        nix-darwin.follows = "darwin";
+      };
+    };
   };
 
   den.aspects.maintenance.fastNixGc.nixos = {

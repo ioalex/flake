@@ -35,21 +35,23 @@ in
 
     nixos = { pkgs, ... }: {
       stylix = {
-        fonts.sansSerif = {
-          package = pkgs.overpass;
-          name = "Overpass";
-        };
-        fonts.serif = {
-          package = pkgs.eb-garamond;
-          name = "EB Garamond";
-        };
-        fonts.monospace = {
-          package = pkgs.nerd-fonts.jetbrains-mono;
-          name = "JetBrainsMono Nerd Font";
-        };
-        fonts.emoji = {
-          package = appleColorEmojiForLinux pkgs;
-          name = "Apple Color Emoji";
+        fonts = {
+          sansSerif = {
+            package = pkgs.overpass;
+            name = "Overpass";
+          };
+          serif = {
+            package = pkgs.eb-garamond;
+            name = "EB Garamond";
+          };
+          monospace = {
+            package = pkgs.nerd-fonts.jetbrains-mono;
+            name = "JetBrainsMono Nerd Font";
+          };
+          emoji = {
+            package = appleColorEmojiForLinux pkgs;
+            name = "Apple Color Emoji";
+          };
         };
         targets.font-packages.enable = true;
         targets.fontconfig.enable = true;
@@ -94,21 +96,23 @@ in
 
     darwin = { pkgs, ... }: {
       stylix = {
-        fonts.sansSerif = {
-          package = pkgs.overpass;
-          name = "Overpass";
-        };
-        fonts.serif = {
-          package = pkgs.eb-garamond;
-          name = "EB Garamond";
-        };
-        fonts.monospace = {
-          package = pkgs.nerd-fonts.jetbrains-mono;
-          name = "JetBrainsMono Nerd Font";
-        };
-        fonts.emoji = {
-          package = systemEmojiPlaceholder pkgs;
-          name = "Apple Color Emoji";
+        fonts = {
+          sansSerif = {
+            package = pkgs.overpass;
+            name = "Overpass";
+          };
+          serif = {
+            package = pkgs.eb-garamond;
+            name = "EB Garamond";
+          };
+          monospace = {
+            package = pkgs.nerd-fonts.jetbrains-mono;
+            name = "JetBrainsMono Nerd Font";
+          };
+          emoji = {
+            package = systemEmojiPlaceholder pkgs;
+            name = "Apple Color Emoji";
+          };
         };
         targets.font-packages.enable = true;
       };
