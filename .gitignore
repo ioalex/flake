@@ -8,6 +8,9 @@ result-*
 *.agekey
 keys.txt
 
+# pre-generated atlas SSH host key (private half) while it waits for install-atlas
+atlas_host_ed25519*
+
 # personal email addresses (espanso)
 modules/gui/programs/automation/_espanso/_sensitive.yml
 

@@ -72,10 +72,15 @@ up: && dry-run
 upp input:
     nix flake update {{ input }}
 
-# Eval both hosts, lint, then run flake checks
+# Update nightly Neovim (the neovim-nightly-overlay input), then switch to apply it
+[group("nix")]
+nvim-up:
+    nix flake update neovim-nightly-overlay
+
+# Eval both hosts, lint, then evaluate every flake check on all systems (eval only: no Linux builder needed)
 [group("nix")]
 check: eval lint
-    nix flake check --all-systems
+    nix flake check --no-build --all-systems
 
 # Lint with statix and deadnix (from the devshell, as the treefmt hooks use them)
 [group("nix")]
@@ -219,12 +224,15 @@ install-nix:
     esac
     curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
 
-# Format and mount the atlas NixOS disk with disko, then nixos-install.
-# Run from the installer ISO. Never touches the Windows disk (serial
-# S7YFNJ0YB08170V). After checking `ls -l /dev/disk/by-id`, re-run with:
-# just install-atlas S7ZNNJ0Y800937X
+# Format the atlas NixOS disk with disko, seed /persist, then nixos-install.
+# Run from the installer ISO, from a checkout with secrets/atlas.yaml git-tracked.
+# Never touches the Windows disk (serial S7YFNJ0YB08170V). Needs the pre-generated
+# atlas host key (see docs/sops.md); it is copied to /persist/etc/ssh before
+# nixos-install, because the format step would wipe anything placed earlier.
+# After checking `ls -l /dev/disk/by-id`, run:
+# just install-atlas S7ZNNJ0Y800937X ./atlas_host_ed25519
 [group("install")]
-install-atlas CONFIRM="":
+install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
     #!/usr/bin/env bash
     set -euo pipefail
     target_serial="{{ atlas_serial }}"
@@ -278,10 +286,57 @@ install-atlas CONFIRM="":
       fi
     fi
 
+    # The host key decrypts secrets/atlas.yaml at first boot. A wrong or missing key
+    # locks every account (mutableUsers = false), so check it before formatting.
+    host_key="{{ HOST_KEY }}"
+    host_key="${host_key#HOST_KEY=}"
+    host_key_pub="${host_key}.pub"
+    if [[ ! -f "$host_key" || ! -f "$host_key_pub" ]]; then
+      echo "Refusing: host key not found: $host_key and $host_key_pub"
+      echo "Pre-generate it (docs/sops.md section 2) and pass its path:"
+      echo "  ssh-keygen -t ed25519 -N \"\" -C root@atlas -f ./atlas_host_ed25519"
+      echo "  just install-atlas $target_serial ./atlas_host_ed25519"
+      exit 1
+    fi
+    tool() { local t="$1"; shift; if command -v "$t" >/dev/null; then "$t" "$@"; else nix run "nixpkgs#$t" -- "$@"; fi; }
+    expected_age="$(sed -nE 's/^ *- &atlas +(age1[a-z0-9]+).*/\1/p' .sops.yaml)"
+    actual_age="$(tool ssh-to-age -i "$host_key_pub")"
+    if [[ -z "$expected_age" || "$actual_age" != "$expected_age" ]]; then
+      echo "Refusing: $host_key_pub is age $actual_age, but .sops.yaml &atlas is '$expected_age'."
+      exit 1
+    fi
+    if [[ ! -f secrets/atlas.yaml ]]; then
+      echo "Refusing: secrets/atlas.yaml does not exist (just secrets-edit atlas, then git add it)."
+      exit 1
+    fi
+    # sops cannot use an SSH private key for an ssh-to-age recipient; give it the age form.
+    host_age_key="$(tool ssh-to-age -private-key -i "$host_key")"
+    for name in root-password alex-password; do
+      if ! SOPS_AGE_KEY="$host_age_key" tool sops -d --extract "[\"$name\"]" secrets/atlas.yaml >/dev/null; then
+        echo "Refusing: the host key cannot decrypt $name from secrets/atlas.yaml."
+        exit 1
+      fi
+    done
+    echo "Host key OK: matches &atlas, and decrypts root-password and alex-password."
+    echo ""
+
     # Same caches and keys as vars.nix.caches (modules/meta/config.nix). The outer
-    # nix evaluates the flake before the installed system's nix.conf exists.
+    # nix evaluates the flake before the installed system's nix.conf exists, and
+    # disko-install runs its own nix builds, so both get them.
     substituters="https://nix-community.cachix.org https://cache.numtide.com https://noctalia.cachix.org"
     public_keys="nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs= niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g= noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+
+    # Stage the /persist seeds as root, so ownership and modes survive `cp -ar`.
+    # --extra-files copies SOURCE to <mount point>/DEST after disko has formatted and
+    # mounted every subvolume (so DEST starts with persist/, the @persist mount) and
+    # before nixos-install. The sbctl and nixos directories must exist on first boot,
+    # because preservation bind-mounts run before tmpfiles.
+    stage="$(sudo mktemp -d)"
+    trap 'sudo rm -rf "$stage"' EXIT
+    sudo install -m 0600 -o root -g root "$host_key" "$stage/ssh_host_ed25519_key"
+    sudo install -m 0644 -o root -g root "$host_key_pub" "$stage/ssh_host_ed25519_key.pub"
+    sudo install -d -m 0700 -o root -g root "$stage/sbctl"
+    sudo install -d -m 0755 -o root -g root "$stage/nixos"
 
     echo "Formatting $device with disko, then nixos-install --flake .#atlas"
     sudo nix \
@@ -289,5 +344,16 @@ install-atlas CONFIRM="":
       --option extra-substituters "$substituters" \
       --option extra-trusted-public-keys "$public_keys" \
       run --inputs-from . disko#disko-install -- \
+      --option extra-substituters "$substituters" \
+      --option extra-trusted-public-keys "$public_keys" \
       --write-efi-boot-entries \
+      --disk nixos "$device" \
+      --extra-files "$stage/ssh_host_ed25519_key" persist/etc/ssh/ssh_host_ed25519_key \
+      --extra-files "$stage/ssh_host_ed25519_key.pub" persist/etc/ssh/ssh_host_ed25519_key.pub \
+      --extra-files "$stage/sbctl" persist/var/lib/sbctl \
+      --extra-files "$stage/nixos" persist/var/lib/nixos \
       --flake "$(pwd)#atlas"
+
+    echo ""
+    echo "Installed. Host key, /persist/var/lib/sbctl (0700) and /persist/var/lib/nixos are in place."
+    echo "Next: docs/install.md section 3 (optional uid-map copy), then reboot."

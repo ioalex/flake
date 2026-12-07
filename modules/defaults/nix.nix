@@ -1,4 +1,4 @@
-{ config, inputs, ... }:
+{ config, ... }:
 let
   inherit (config) vars;
 
@@ -41,10 +41,6 @@ in
           extra-trusted-substituters = vars.nix.caches.substituters;
           extra-trusted-public-keys = vars.nix.caches.trustedPublicKeys;
         };
-
-        registry.nixpkgs.flake = inputs.nixpkgs;
-
-        nixPath = [ "nixpkgs=${inputs.nixpkgs}" ];
       };
     };
 

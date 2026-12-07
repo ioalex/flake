@@ -6,12 +6,14 @@
   };
 
   den.aspects.theme.stylix = {
+    os.stylix = {
+      enable = true;
+      autoEnable = false;
+      enableReleaseChecks = false;
+    };
+
     nixos = {
       imports = [ inputs.stylix.nixosModules.stylix ];
-      stylix = {
-        enable = true;
-        autoEnable = false;
-      };
       stylix.targets = {
         console.enable = true;
         plymouth.enable = true; # replaces boot.splash's "bgrt" default
@@ -21,12 +23,7 @@
 
     darwin = {
       imports = [ inputs.stylix.darwinModules.stylix ];
-      stylix = {
-        enable = true;
-        autoEnable = false;
-        homeManagerIntegration.autoImport = false;
-        enableReleaseChecks = false;
-      };
+      stylix.homeManagerIntegration.autoImport = false;
     };
   };
 }

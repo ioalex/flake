@@ -16,7 +16,6 @@
       NIXOS_OZONE_WL = "1";
       ELECTRON_OZONE_PLATFORM_HINT = "auto";
       QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
-      GNUPGHOME = "$HOME/.local/share/gnupg";
     };
 
     fonts = {

@@ -13,11 +13,28 @@
     includes = [ (den.batteries.unfree [ "spotify" ]) ];
 
     homeManager =
-      { lib, pkgs, ... }:
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
       let
+        haveClientId = builtins.pathExists secretsFile;
+        secretsFile = ../../../../secrets/${config.home.username}.yaml;
         spicePkgs = inputs.spicetify.legacyPackages.${pkgs.stdenv.hostPlatform.system};
       in
       {
+        sops.secrets.spotify-client-id = lib.mkIf haveClientId {
+          sopsFile = secretsFile;
+          mode = "0400";
+        };
+
+        programs.spotify-player.settings.client_id_command = lib.mkIf haveClientId {
+          command = lib.getExe' pkgs.coreutils "cat";
+          args = [ config.sops.secrets.spotify-client-id.path ];
+        };
+
         imports = [ inputs.spicetify.homeManagerModules.spicetify ];
 
         programs.spicetify = {
@@ -39,7 +56,6 @@
           enable = true;
           settings = {
             theme = "dracula";
-            client_id = "de118ea7db464a94a75afae16bcb2f82";
             client_port = 8080;
             login_redirect_uri = "http://127.0.0.1:8888/login";
             playback_format = "{status} {track} • {artists} {liked}\n{album}\n{metadata}";

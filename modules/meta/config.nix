@@ -66,7 +66,7 @@ in
 
     stateVersion = mkOption {
       type = types.nonEmptyStr;
-      default = "26.05";
+      default = "26.11";
       description = "Default shared compatibility stateVersion for NixOS and home-manager installations.";
     };
 

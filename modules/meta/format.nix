@@ -72,6 +72,8 @@
             "vendor/**"
             "result"
             "flake.nix"
+            # sops rewrites these itself; formatting them only causes churn
+            "secrets/**/*.yaml"
           ];
         };
         formatter = {

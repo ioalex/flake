@@ -2,7 +2,9 @@
 
 This is the atlas install and setup guide for this repository. It replaces the short standalone-Nix notes that used to live in `~/Sync/nix/docs/install.org`, and adds the NixOS install flow used by `just install-atlas`.
 
-Login passwords on atlas are yescrypt hashes in `secrets/atlas.yaml` (`alex-password` and `root-password`), decrypted at first boot by sops-nix with the SSH host key in `/persist/etc/ssh`. Prepare that file and the host key **before** you install — see `docs/sops.md`. Do not use `passwd`: `/etc/shadow` lives on the ephemeral root and is wiped at every boot.
+Login passwords on NixOS hosts are yescrypt hashes in `secrets/<host>.yaml` (`security.sopsPasswords`, included from `profiles/host/base.nix`). For atlas that is `secrets/atlas.yaml` with `alex-password` and `root-password`, decrypted at first boot by sops-nix with the SSH host key in `/persist/etc/ssh`. Prepare that file and the host key **before** you install — see `docs/sops.md`. Do not use `passwd`: `/etc/shadow` lives on the ephemeral root and is wiped at every boot.
+
+Atlas is built from the `nixpkgs-nixos` input (`nixos-unstable`, the channel that passes the NixOS tests) through `instantiate` in `modules/hosts/atlas/default.nix`. Other inputs and future hosts stay on the default `nixpkgs` (`nixpkgs-unstable`).
 
 ## Standalone Nix (non-NixOS machines)
 
@@ -17,15 +19,14 @@ That prints the command it is about to run (a remote Determinate Nix installer s
 After Nix is installed, from a checkout of this repo:
 
 ```sh
-just write-flake   # generates flake.nix; the Mac checkout does not keep one in git
-just switch
+just switch   # runs write-flake first, then rebuilds
 ```
 
 ## Installing atlas (NixOS)
 
-Do this from the NixOS installer ISO, with this repo available (clone or copy it, then `just write-flake` if `flake.nix` is missing). The Windows disk must never be formatted.
+Do this from the NixOS installer ISO, with this repo available (clone it, so `flake.nix` and `flake.lock` come with it). The Windows disk must never be formatted.
 
-`just write-flake` runs `nix run .#write-flake`, which itself needs a `flake.nix`. If the checkout has none, restore `flake.nix` and `flake.lock` (Syncthing versions, Time Machine, or another machine) and then run `just write-flake`. `secrets/atlas.yaml` must already exist, be git-tracked, and contain `alex-password` and `root-password` — evaluation and the first boot both need it. Prepare the host key and run the pre-install checks in `docs/sops.md` before you format the disk.
+`flake.nix` and `flake.lock` are committed. `just switch` runs `just write-flake` first, so `flake.nix` is regenerated from the modules. `secrets/atlas.yaml` must already exist, be git-tracked, and contain `alex-password` and `root-password` — evaluation and the first boot both need it. Prepare the host key and secrets file (section 0) before you format the disk; `just install-atlas` re-checks both.
 
 ### 0. Prepare secrets and the host key
 
@@ -33,16 +34,16 @@ Do this on mbp (or any machine with the den) **before** you format the disk. Det
 
 1. `just secrets-init-key` if `~/.config/sops/age/keys.txt` does not exist yet.
 2. Pre-generate the atlas host key (`ssh-keygen -t ed25519 -N "" -C root@atlas -f ./atlas_host_ed25519`) and confirm `just secrets-age-pub ./atlas_host_ed25519.pub` equals `&atlas` in `.sops.yaml`.
-3. `just secrets-edit atlas` and add `alex-password` and `root-password` (each from `mkpasswd -m yescrypt`; use different passwords). `git add secrets/atlas.yaml`.
+3. `just secrets-edit atlas` and add `alex-password` and `root-password` (each from `mkpasswd -m yescrypt`; use different passwords). `git add secrets/atlas.yaml` (and `.sops.yaml` if you changed it).
 4. Confirm the host key can decrypt the file:
 
 ```sh
 just secrets-age-pub ./atlas_host_ed25519.pub    # must equal &atlas
-SOPS_AGE_SSH_PRIVATE_KEY_FILE=./atlas_host_ed25519 sops -d secrets/atlas.yaml
+SOPS_AGE_KEY="$(ssh-to-age -private-key -i ./atlas_host_ed25519)" sops -d secrets/atlas.yaml
 # decrypted YAML must contain alex-password and root-password
 ```
 
-Take `atlas_host_ed25519` and `atlas_host_ed25519.pub` with you to the installer (not in git). `just install-atlas` formats the disk, so the key is copied _after_ that command, once the target is remounted, and before the first boot.
+Take `atlas_host_ed25519` and `atlas_host_ed25519.pub` with you to the installer (not in git; `atlas_host_ed25519*` is git-ignored). `just install-atlas` copies them into `/persist` for you during the install (section 2) and repeats the two checks above before it formats anything.
 
 ### 1. Confirm the disk
 
@@ -65,72 +66,67 @@ Do this **before** the first boot of the new system (before formatting is fine).
 
 If a later boot fails with a Secure Boot or invalid-signature error, go back into the BIOS and disable enforcement. That is enough to get back in; you do not need to reformat.
 
-### 2. Format and install
+### 2. Format, seed `/persist` and install
 
 ```sh
-just install-atlas S7ZNNJ0Y800937X
+just install-atlas S7ZNNJ0Y800937X ./atlas_host_ed25519
 ```
 
-The recipe refuses to run unless that serial is on the command line, matches the flake disk, and is not the Windows serial. It then runs `disko-install` for `.#atlas`.
+The second argument is the path to the pre-generated host key (its `.pub` must sit beside it) and defaults to `./atlas_host_ed25519`.
 
-`disko-install` formats, installs with `--no-root-passwd`, and unmounts the target (its default mount point is `/mnt/disko-install-root`, removed on exit), so nothing is mounted when `just install-atlas` finishes. Remount the installed system, then fill `/mnt/persist` (next section) **before the first boot**:
+Before anything is formatted the recipe refuses to run unless:
+
+- the serial is on the command line, matches the flake disk, matches `lsblk`, and is not the Windows serial;
+- the host key and its `.pub` exist, and the key's age form equals `&atlas` in `.sops.yaml`;
+- `secrets/atlas.yaml` exists and that host key can decrypt `root-password` and `alex-password` from it.
+
+It then runs `disko-install --disk nixos <device> --extra-files … --flake .#atlas` (as root, with the same caches as `vars.nix.caches`). `--disk nixos <device>` is required because the flake's disk is named `nixos`. `--extra-files SOURCE DEST` copies SOURCE to `<mount point>/DEST` after disko has formatted and mounted every subvolume, and before `nixos-install`; `@persist` is mounted at `<mount point>/persist`, so each DEST starts with `persist/`. The recipe stages the sources as root first, because `cp -ar` keeps the source's owner and mode. It seeds:
+
+| Destination under `/persist`       | Mode | Why                                                         |
+| ---------------------------------- | ---- | ----------------------------------------------------------- |
+| `etc/ssh/ssh_host_ed25519_key`     | 600  | sops-nix decrypts the user passwords with it at first boot  |
+| `etc/ssh/ssh_host_ed25519_key.pub` | 644  | public half; sshd and `ssh-to-age` expect it beside the key |
+| `var/lib/sbctl` (empty directory)  | 700  | the Secure Boot key bind-mount source must exist at boot    |
+| `var/lib/nixos` (empty directory)  | 755  | the uid/gid-map bind-mount source must exist at boot        |
+
+`disko-install` installs with `--no-root-passwd`, then unmounts the target (its mount point `/mnt/disko-install-root` is removed on exit), so nothing is mounted when the recipe finishes. Secure Boot is on in the atlas aspect from the first generation (`boot.secureBoot`); enforcement must stay off in the BIOS until first-boot key generation and enrollment have finished (section 4).
+
+### 3. Optional: keep alex's uid map, then reboot
+
+OpenSSH is enabled, but **password authentication is off** (`PasswordAuthentication` and `KbdInteractiveAuthentication` are `false` in `modules/system/network/ssh.nix`, and `PermitRootLogin` is `no`). SSH login uses the authorised key already configured for `alex` (the `id_ed25519.pub` in `modules/users/`). A password is still required for console or greetd login, and for `sudo`. Those passwords come from `secrets/atlas.yaml` (`security.sopsPasswords`), decrypted with the host key the recipe just placed.
+
+`storage.impermanence` sets `users.mutableUsers = false`. `/etc/shadow` is wiped at every boot. Do not run `nixos-enter … passwd`: that writes `/etc/shadow` on the install-time `@root`, which the first boot throws away. Do not generate a _new_ host key: it could not decrypt `secrets/atlas.yaml`, and a failed decrypt locks every account.
+
+Nothing else is needed before the first boot. The one optional step: `nixos-install` writes `/var/lib/nixos/uid-map` and `gid-map` on the install-time root, and the persisted copy starts empty. A fresh install gives alex uid 1000 either way, so this only matters if you want the exact install-time maps. To keep them, remount and copy before rebooting:
 
 ```sh
 sudo nix run --inputs-from . disko#disko -- --mode mount --flake "$(pwd)#atlas"
 findmnt -R /mnt   # must show /mnt/persist, /mnt/var/lib/containerd and /mnt/var/lib/docker
+sudo cp -a /mnt/var/lib/nixos/. /mnt/persist/var/lib/nixos/
+
+# Confirm the key is the one secrets/atlas.yaml was encrypted to:
+just secrets-age-pub /mnt/persist/etc/ssh/ssh_host_ed25519_key.pub   # must equal &atlas
+SOPS_AGE_KEY="$(ssh-to-age -private-key -i /mnt/persist/etc/ssh/ssh_host_ed25519_key)" sops -d secrets/atlas.yaml
+# must print alex-password and root-password
+sudo umount -R /mnt
 ```
 
-Secure Boot is on in the atlas aspect from the first generation (`boot.secureBoot`). Enforcement must stay off in the BIOS until first-boot key generation and enrollment have finished (section 4).
+`machine-id`: leave it unset. The first boot writes `uninitialized` and `systemd-machine-id-commit` saves the real id to `/persist`. To pin an id up front instead, run `sudo systemd-machine-id-setup --root /mnt/persist` while `/mnt` is mounted.
 
-### 3. Fill `/mnt/persist` before the first boot
+Then reboot. Keep the installer USB until Secure Boot is enrolled, enforcement is on, and the checks in the next section have passed.
 
-OpenSSH is enabled, but **password authentication is off** (`PasswordAuthentication` and `KbdInteractiveAuthentication` are `false` in `modules/system/network/ssh.nix`, and `PermitRootLogin` is `no`). SSH login uses the authorised key already configured for `alex` (the `id_ed25519.pub` in `modules/users/`). A password is still required for console or greetd login, and for `sudo`. Those passwords come from `secrets/atlas.yaml` (`security.sopsPasswords`), decrypted with the host key you copy here.
-
-`storage.impermanence` sets `users.mutableUsers = false`. `/etc/shadow` is wiped at every boot. Do not run `nixos-enter … passwd`: that writes `/etc/shadow` on the install-time `@root`, which the first boot throws away. Do not generate a _new_ host key here: `just install-atlas` / `disko-install` would otherwise leave a key that cannot decrypt `secrets/atlas.yaml`, and a failed decrypt locks every account.
-
-While `/mnt` is still mounted from the previous section, copy the pre-generated host key (the one whose `ssh-to-age` public form is `&atlas` in `.sops.yaml`):
+If you install by hand instead of `just install-atlas` (disko mount, then `nixos-install`), seed `/mnt/persist` yourself first:
 
 ```sh
 P=/mnt/persist
-
-# The host key lives in /persist, because /etc/ssh/ssh_host_ed25519_key is a symlink there.
 sudo install -d -m 0755 $P/etc/ssh
-sudo cp atlas_host_ed25519     $P/etc/ssh/ssh_host_ed25519_key
-sudo cp atlas_host_ed25519.pub $P/etc/ssh/ssh_host_ed25519_key.pub
-sudo chmod 600 $P/etc/ssh/ssh_host_ed25519_key
-sudo chmod 644 $P/etc/ssh/ssh_host_ed25519_key.pub
-sudo chown root:root $P/etc/ssh/ssh_host_ed25519_key $P/etc/ssh/ssh_host_ed25519_key.pub
-
-# Confirm this is the key secrets/atlas.yaml was encrypted to:
-just secrets-age-pub $P/etc/ssh/ssh_host_ed25519_key.pub
-# must equal &atlas
-SOPS_AGE_SSH_PRIVATE_KEY_FILE=$P/etc/ssh/ssh_host_ed25519_key sops -d secrets/atlas.yaml
-# must print alex-password and root-password
-
-# machine-id: leave this unset. The first boot writes "uninitialized" and
-# systemd-machine-id-commit saves the real id to /persist.
-# To pin an id up front instead:
-#   sudo systemd-machine-id-setup --root $P && cat $P/etc/machine-id
-
-# Keep alex's uid consistent with /home (copy after nixos-install has run)
-sudo install -d -m 0755 $P/var/lib/nixos
-sudo cp -a /mnt/var/lib/nixos/. $P/var/lib/nixos/
-
-# Secure Boot: the preservation bind-mount source must exist on first boot.
+sudo install -m 0600 -o root -g root atlas_host_ed25519     $P/etc/ssh/ssh_host_ed25519_key
+sudo install -m 0644 -o root -g root atlas_host_ed25519.pub $P/etc/ssh/ssh_host_ed25519_key.pub
 sudo install -d -m 0700 $P/var/lib/sbctl
-
-# Optional: pre-generate keys in the installer so first boot skips
-# generate-sb-keys. After `just install-atlas` the first generation stays
-# unsigned until that boot re-signs the ESP; that is fine while enforcement
-# is off. If you install by hand (disko mount, then nixos-install), do this
-# *before* nixos-install and also copy the keys to /mnt/var/lib/sbctl so
-# lanzaboote can sign the first generation.
-#   sudo nix shell nixpkgs#sbctl --command sbctl create-keys
-#   sudo cp -a /var/lib/sbctl/. $P/var/lib/sbctl/
-#   sudo chmod 700 $P/var/lib/sbctl
+sudo install -d -m 0755 $P/var/lib/nixos
 ```
 
-Then `sudo umount -R /mnt` and reboot. Keep the installer USB until Secure Boot is enrolled, enforcement is on, and the checks in the next section have passed.
+To pre-generate the Secure Boot keys instead of letting first boot do it, run `sudo nix shell nixpkgs#sbctl --command sbctl create-keys` in the installer, copy `/var/lib/sbctl/.` to `$P/var/lib/sbctl/` (mode 700) and, for a hand install, also to `/mnt/var/lib/sbctl` **before** `nixos-install` so lanzaboote signs the first generation. After `just install-atlas` the first generation stays unsigned until first boot re-signs the ESP; that is fine while enforcement is off.
 
 ### 4. First boot
 
@@ -193,16 +189,16 @@ sudo nix run --inputs-from . disko#disko -- --mode mount --flake "$(pwd)#atlas"
 
 just secrets-age-pub /mnt/persist/etc/ssh/ssh_host_ed25519_key.pub
 # must equal &atlas in .sops.yaml
-SOPS_AGE_SSH_PRIVATE_KEY_FILE=/mnt/persist/etc/ssh/ssh_host_ed25519_key sops -d secrets/atlas.yaml
+SOPS_AGE_KEY="$(ssh-to-age -private-key -i /mnt/persist/etc/ssh/ssh_host_ed25519_key)" sops -d secrets/atlas.yaml
 ```
 
-If the key is wrong, copy the pre-generated key into `/mnt/persist/etc/ssh` again (modes 600/644, owner root) as in section 3, unmount and reboot. If the hashes are wrong, `just secrets-edit atlas`, `git add secrets/atlas.yaml`, and rebuild the target (do not re-run `just install-atlas` unless you intend to format the disk). `/persist/secrets/*.passwd` is not read while `security.sopsPasswords` is included.
+If the key is wrong, copy the pre-generated key into `/mnt/persist/etc/ssh` again (modes 600/644, owner root) as in the hand-install block in section 3, unmount and reboot. If the hashes are wrong, `just secrets-edit atlas`, `git add secrets/atlas.yaml`, and rebuild the target (do not re-run `just install-atlas` unless you intend to format the disk). `/persist/secrets/*.passwd` is never read: `security.sopsPasswords` is always included.
 
 `just dry-run` previews a rebuild without activating. After this first switch, `nh` is on `PATH` (it lives in the base user profile).
 
 ## sops-nix on atlas
 
-`security.sops` and `security.sopsPasswords` are already included. The age key, host key, `secrets/atlas.yaml` and pre-install checks are in `docs/sops.md`. Option names were checked against [sops-nix](https://github.com/Mic92/sops-nix) at the revision pinned in `flake.lock` (`d5abe5e`).
+`security.sops` and `security.sopsPasswords` are already included through `profiles/host/base.nix`. The age key, host key, `secrets/atlas.yaml` and pre-install checks are in `docs/sops.md`. Option names were checked against [sops-nix](https://github.com/Mic92/sops-nix) at the revision pinned in `flake.lock` (`d5abe5e`).
 
 `neededForUsers = true` decrypts password hashes to `/run/secrets-for-users` **before** NixOS creates users. Those secrets cannot have a non-root owner. Extra secrets (for example an SSH private key so atlas can SSH out as you) should not set `neededForUsers`.
 
@@ -226,6 +222,6 @@ If the key is wrong, copy the pre-generated key into `/mnt/persist/etc/ssh` agai
 Once sops is working, two more secrets already sitting outside the flake are good candidates to move in:
 
 - **Espanso** — `modules/gui/programs/automation/_espanso/_sensitive.yml` is gitignored today. Encrypt it (or the values it holds) into sops and deploy it next to the rest of the espanso config, instead of keeping a plaintext file in the working tree.
-- **Syncthing cert and key** — device identity lives in Syncthing's config directory (`cert.pem` and `key.pem`; on Linux usually under `~/.local/state/syncthing` or `~/.config/syncthing`, on macOS under `~/Library/Application Support/Syncthing`). The flake already records atlas's `syncthingId`. Shipping the cert and key via sops lets a rebuilt machine keep that same device identity instead of minting a new one.
+- **Syncthing cert and key** — device identity lives in Syncthing's config directory (`cert.pem` and `key.pem`; on Linux usually under `~/.local/state/syncthing` or `~/.config/syncthing`, on macOS under `~/Library/Application Support/Syncthing`). The flake already records atlas's `syncthingId`. Shipping the cert and key via sops lets a rebuilt machine keep that same device identity instead of minting a new one. The wiring is already in `modules/services/syncthing.nix`; it switches on per host once `secrets/syncthing/<host>.yaml` holds that host's `cert` and `key` — steps in `docs/sops.md` (section 5a).
 
 Neither of these should be committed in plaintext.

@@ -19,7 +19,7 @@
     systemd.tmpfiles.rules = [ "L+ /opt/rocm - - - - ${pkgs.rocmPackages.clr}" ];
 
     environment.systemPackages = with pkgs; [
-      nvtopPackages.amd
+      nvtop
       vulkan-tools # vulkaninfo
       clinfo
     ];

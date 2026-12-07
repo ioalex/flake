@@ -33,7 +33,7 @@ in
   den.aspects.theme.fonts = {
     includes = [ (den.batteries.unfree [ "apple-color-emoji" ]) ];
 
-    nixos = { pkgs, ... }: {
+    os = { pkgs, ... }: {
       stylix = {
         fonts = {
           sansSerif = {
@@ -48,15 +48,18 @@ in
             package = pkgs.nerd-fonts.jetbrains-mono;
             name = "JetBrainsMono Nerd Font";
           };
-          emoji = {
-            package = appleColorEmojiForLinux pkgs;
-            name = "Apple Color Emoji";
-          };
+          emoji.name = "Apple Color Emoji";
         };
         targets.font-packages.enable = true;
-        targets.fontconfig.enable = true;
       };
       fonts.packages = [ pkgs.nerd-fonts.symbols-only ];
+    };
+
+    nixos = { pkgs, ... }: {
+      stylix = {
+        fonts.emoji.package = appleColorEmojiForLinux pkgs;
+        targets.fontconfig.enable = true;
+      };
       fonts.fontconfig = {
         antialias = true;
         hinting = {
@@ -95,28 +98,8 @@ in
     };
 
     darwin = { pkgs, ... }: {
-      stylix = {
-        fonts = {
-          sansSerif = {
-            package = pkgs.overpass;
-            name = "Overpass";
-          };
-          serif = {
-            package = pkgs.eb-garamond;
-            name = "EB Garamond";
-          };
-          monospace = {
-            package = pkgs.nerd-fonts.jetbrains-mono;
-            name = "JetBrainsMono Nerd Font";
-          };
-          emoji = {
-            package = systemEmojiPlaceholder pkgs;
-            name = "Apple Color Emoji";
-          };
-        };
-        targets.font-packages.enable = true;
-      };
-      fonts.packages = [ pkgs.nerd-fonts.symbols-only ];
+      # macos ships Apple Color Emoji itself
+      stylix.fonts.emoji.package = systemEmojiPlaceholder pkgs;
     };
   };
 }

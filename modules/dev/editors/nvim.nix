@@ -1,4 +1,9 @@
-{
+{ inputs, ... }: {
+  flake-file.inputs.neovim-nightly-overlay = {
+    url = "github:nix-community/neovim-nightly-overlay";
+    inputs.nixpkgs.autoFollow = false;
+  };
+
   den.aspects.dev.nvim = {
     homeManager =
       {
@@ -8,7 +13,9 @@
         ...
       }:
       {
-        home.packages = [ pkgs.bob-nvim ];
+        home.packages = [
+          inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default
+        ];
 
         home.sessionVariables = {
           EDITOR = "nvim";
@@ -17,12 +24,6 @@
 
         xdg = {
           configFile = {
-            "bob/config.json".source = (pkgs.formats.json { }).generate "bob-config.json" {
-              enable_nightly_info = true;
-              downloads_location = "${config.home.homeDirectory}/.local/share/bob/";
-              installation_location = "${config.home.homeDirectory}/.local/share/neovim";
-            };
-
             nvim = config.dots.live "modules/dev/editors/_nvim";
           };
 

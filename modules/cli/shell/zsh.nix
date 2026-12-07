@@ -17,7 +17,7 @@ in
         # Disable system-wide zshrc from running compinit (Debian/Ubuntu);
         skip_global_compinit=1
 
-        # Prefer vars.locale; leave other LC_* to the system.
+        # Set locale
         export LANG=${vars.locale}
 
         # Set default Z-Shell startup files directory
@@ -49,7 +49,6 @@ in
         # shellcheck disable=SC1090
         _source() { [[ -f $1 ]] && source "$1"; }
 
-        _source "$HOME/.local/share/bob/env/env.sh"
         _source "$HOME/Library/Application Support/godotenv/env"
 
         unset -f _has _source

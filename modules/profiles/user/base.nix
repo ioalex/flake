@@ -4,6 +4,7 @@
       (den.batteries.user-shell "zsh")
       den.aspects.defaults.nixosUserGroups
       den.aspects.cli.nh
+      den.aspects.cli.nixIndex
     ];
 
     homeManager = { config, ... }: {

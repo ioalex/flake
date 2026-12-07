@@ -11,17 +11,10 @@
         { host, ... }:
         lib.optionalAttrs (host.class == "nixos" && host.settings.storage.impermanence.enable) {
           nixos =
-            {
-              config,
-              options,
-              utils,
-              ...
-            }:
+            { config, utils, ... }:
             let
               dev = config.fileSystems."/".device;
               devUnit = "${utils.escapeSystemdPath dev}.device";
-              # True when security.sopsPasswords (or anything else) defined this secret.
-              hasSopsPassword = name: (options ? sops) && (config.sops.secrets ? "${name}-password");
             in
             {
               assertions = [
@@ -107,18 +100,8 @@
                 ];
               };
 
+              # passwords come from security.sopsPasswords
               users.mutableUsers = false;
-              # /persist/secrets/*.passwd is only the fallback when sopsPasswords is off.
-              users.users =
-                lib.mapAttrs' (
-                  _: u:
-                  lib.nameValuePair u.userName {
-                    hashedPasswordFile = lib.mkIf (!hasSopsPassword u.userName) "/persist/secrets/${u.userName}.passwd";
-                  }
-                ) host.users
-                // {
-                  root.hashedPasswordFile = lib.mkIf (!hasSopsPassword "root") "/persist/secrets/root.passwd";
-                };
             };
         }
       )

@@ -1,4 +1,9 @@
-{ config, den, ... }:
+{
+  config,
+  den,
+  inputs,
+  ...
+}:
 let
   hostname = "atlas";
   username = config.vars.username;
@@ -6,6 +11,7 @@ in
 {
   den.hosts.${hostname} = {
     system = "x86_64-linux";
+    instantiate = inputs.nixpkgs-nixos.lib.nixosSystem;
     users.${username} = { };
     syncthingId = "BA35ZP7-5S7DF55-VC47VKH-6LV5JWE-A6EMI3W-OTRMLXH-E6LKEWX-T3DJQAG";
 
@@ -48,6 +54,7 @@ in
     ];
 
     nixos = { pkgs, ... }: {
+      system.stateVersion = "27.05";
       boot.kernelPackages = pkgs.linuxPackages_zen;
       networking.sshInterfaces = [
         "wlp11s0"

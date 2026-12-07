@@ -24,7 +24,7 @@
       flake = false;
     };
     darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     den = {
@@ -64,7 +64,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager-darwin = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs-darwin";
     };
     homebrew = {
@@ -103,6 +103,14 @@
     make-shell = {
       url = "github:nicknovitski/make-shell";
     };
+    neovim-nightly-overlay = {
+      url = "github:nix-community/neovim-nightly-overlay";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-vscode-extensions = {
       url = "github:nix-community/nix-vscode-extensions";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -118,7 +126,10 @@
       url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     };
     nixpkgs-darwin = {
-      url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+      url = "github:NixOS/nixpkgs/nixpkgs-26.11";
+    };
+    nixpkgs-nixos = {
+      url = "github:NixOS/nixpkgs/nixos-unstable";
     };
     pedantix = {
       url = "github:Swarsel/pedantix";
