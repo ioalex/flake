@@ -137,7 +137,7 @@ Log in as `alex` at the console with the password whose hash is `alex-password` 
 Checks on first boot:
 
 1. `sudo -v` works. `id alex` matches the uid of `/home/alex`.
-2. `findmnt /persist /var/lib/containerd /var/lib/docker /var/lib/nixos`.
+2. `for m in /persist /var/lib/containerd /var/lib/docker /var/lib/nixos; do findmnt "$m" || echo "NOT MOUNTED: $m"; done` (`findmnt` takes one path at a time).
 3. `ls -l /etc/machine-id` is a symlink into `/persist`, and `cat /persist/etc/machine-id` is 32 hex characters (`systemctl status systemd-machine-id-commit` should show it ran). If it stays `uninitialized` or changes between boots, boot the installer and pre-create it with `systemd-machine-id-setup --root /mnt/persist`.
 4. `ls -l /etc/ssh/ssh_host_ed25519_key*` are symlinks into `/persist`; `systemctl status sshd`. From another machine, `ssh-keygen -R atlas` once, then `ssh atlas`.
 5. `sudo mount -o subvolid=5 /dev/disk/by-partlabel/disk-nixos-root /mnt && ls /mnt/old_roots` shows one timestamped directory (the install-time root). Then `sudo umount /mnt`.

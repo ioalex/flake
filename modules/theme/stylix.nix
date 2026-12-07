@@ -16,7 +16,7 @@
       imports = [ inputs.stylix.nixosModules.stylix ];
       stylix.targets = {
         console.enable = true;
-        plymouth.enable = true; # replaces boot.splash's "bgrt" default
+        plymouth.enable = false; # boot.splash uses the text "details" theme for now
       };
       home-manager.sharedModules = [ { stylix.targets.gtk.enable = true; } ];
     };
