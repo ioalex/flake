@@ -25,7 +25,13 @@
           check-yaml.enable = true;
           check-xml.enable = true;
           editorconfig-checker.enable = true;
-          luacheck.enable = true;
+          luacheck = {
+            enable = true;
+            args = [
+              "--config"
+              "modules/dev/editors/_nvim/.luacheckrc"
+            ];
+          };
           flake-checker.enable = true;
           commitizen.enable = true;
         };

@@ -87,7 +87,9 @@ zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
   READER=zathura \
   WM=dwl
 
-_evalcache mise activate zsh
+# not cached: the hook embeds the nix store path of direnv
+_evalcache "$(direnv hook zsh)"
+command -v mise >/dev/null && _evalcache mise activate zsh
 _evalcache zoxide init zsh
 _evalcache fzf --zsh
 _evalcache atuin init zsh --disable-up-arrow

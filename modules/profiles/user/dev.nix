@@ -18,16 +18,20 @@ in
       gh-dash
       gitui
       gfold
+      commitizen
+      ghq
 
       # languages and toolchains
-      mise
+      node
       python
-      npm
-      gup
+      go
+      rust
+      lua
       stylua
       prettier
 
       # tools
+      direnv
       tokei
       ovw
       zeal

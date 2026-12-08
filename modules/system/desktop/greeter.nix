@@ -79,10 +79,15 @@ _:
         }
       ];
 
+      services.xserver.xkb = {
+        layout = "us";
+        options = "caps:escape";
+      };
+
       console = {
         earlySetup = true;
         font = "ter-v24n";
-        keyMap = "us";
+        useXkbConfig = true;
         packages = [ pkgs.terminus_font ];
       };
     };

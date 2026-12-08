@@ -26,3 +26,6 @@ modules/cli/shell/_zsh/.zcompdump*
 # Syncthing conflict copies
 .sync-conflict-*
 *.sync-conflict-*
+
+# cache = true in nvim .luacheckrc
+.luacheckcache

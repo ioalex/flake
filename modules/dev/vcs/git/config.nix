@@ -49,8 +49,6 @@ in
           pruneTags = true;
         };
 
-        ghq.root = "${config.home.homeDirectory}/Projects/ghq";
-
         grep = {
           break = true;
           heading = true;

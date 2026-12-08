@@ -13,7 +13,8 @@ Prequire("lazy").setup({
     { import = "plugins.vcs" },
   },
   install = {
-    missing = false,
+    -- install missing plugins before any init/config runs, only when bootstrapping
+    missing = vim.env.NVIM_BOOTSTRAP == "1",
     colorscheme = { "gruvbox-material" },
   },
   ui = { border = "rounded" },

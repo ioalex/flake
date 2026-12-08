@@ -48,3 +48,4 @@ unset file
 shopt -s cdspell
 
 command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+command -v direnv >/dev/null && eval "$(direnv hook bash)"

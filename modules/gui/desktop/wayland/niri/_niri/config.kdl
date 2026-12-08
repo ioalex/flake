@@ -3,6 +3,7 @@ input {
     keyboard {
         xkb {
             layout "us"
+	          options "caps:escape"
         }
         numlock
         repeat-delay 250
@@ -15,24 +16,18 @@ input {
 }
 
 // ── Outputs ─────────────────────────────────────────────────────────────
-// Run `niri msg outputs` after the first login and fill in the real
-// connector, mode and scale. With no `mode`, niri picks the preferred one.
 output "DP-1" {
-    // MSI MPG 491CQPX QD-OLED: 49" 32:9, 5120x1440 @ 240 Hz
-    // (FreeSync Premium Pro / G-SYNC Compatible, VRR 48-240 Hz).
-    // Fill in the exact refresh from `niri msg outputs`, e.g.:
-    // mode "5120x1440@239.xxx"
+    mode "5120x1440@59.977"
     scale 1
-    // VRR only while a window with `variable-refresh-rate true` (games) shows.
     variable-refresh-rate on-demand=true
     focus-at-startup
 }
 
 // ── Layout: dwm-ish master/stack on niri's scrolling columns ──────────────
 layout {
-    gaps 10                      // same as AeroSpace on the Mac
+    gaps 10
     center-focused-column "never"
-    always-center-single-column  // a lone window sits centred, like monocle
+    always-center-single-column
 
     // Mod+T cycles these (dwm's master factor presets).
     preset-column-widths {
@@ -42,7 +37,6 @@ layout {
     }
     default-column-width { proportion 0.5; }
 
-    // Flat look: no focus ring or shadow, a 3px gruvbox border.
     focus-ring { off; }
     border {
         width 3
@@ -91,10 +85,8 @@ cursor {
 
 // Only for processes niri spawns; systemd services use the session env.
 environment {
-    NIXOS_OZONE_WL "1"                   // Chromium/Electron -> native Wayland
+    NIXOS_OZONE_WL "1"
     ELECTRON_OZONE_PLATFORM_HINT "auto"
-    // No global GDK_BACKEND/QT_QPA_PLATFORM: X11 apps go through
-    // xwayland-satellite and break with them.
 }
 
 // Noctalia activates windows from notifications (Noctalia docs, niri page).

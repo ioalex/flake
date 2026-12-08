@@ -9,7 +9,6 @@
     homeManager = { lib, pkgs, ... }: {
       config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
         # pcloud bundles its own lib/libnotify.so.4, which collides with pkgs.libnotify
-        # in the home-manager buildEnv; low priority lets the real libnotify win.
         home.packages = [ (lib.lowPrio pkgs.pcloud) ];
 
         systemd.user.services.pcloud = {
@@ -19,7 +18,8 @@
             PartOf = [ "graphical-session.target" ];
           };
           Service = {
-            ExecStart = lib.getExe pkgs.pcloud;
+            # start in the tray instead of opening the window at login
+            ExecStart = "${lib.getExe pkgs.pcloud} --minimized";
             Restart = "on-failure";
             RestartSec = 5;
           };

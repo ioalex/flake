@@ -35,6 +35,7 @@ in
       vivid
       wget
       yazi
+      mnamer
       zoxide
       glow
 

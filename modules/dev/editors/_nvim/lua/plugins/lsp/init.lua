@@ -8,7 +8,6 @@ local servers = Config.lsp_servers
 return {
   {
     "mason-org/mason.nvim",
-    build = ":MasonUpdate",
     event = "BufReadPre",
     ---@class MasonSettings
     opts = {
