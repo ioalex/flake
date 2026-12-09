@@ -77,6 +77,10 @@ upp input:
 nvim-up:
     nix flake update neovim-nightly-overlay
 
+[group("nix")]
+develop:
+    nix develop -c true
+
 # Eval both hosts, lint, then evaluate every flake check on all systems (eval only: no Linux builder needed)
 [group("nix")]
 check: eval lint

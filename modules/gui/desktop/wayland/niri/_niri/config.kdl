@@ -17,8 +17,8 @@ input {
 
 // ── Outputs ─────────────────────────────────────────────────────────────
 output "DP-1" {
-    mode "5120x1440@59.977"
-    scale 1
+    mode "5120x1440@120.000"
+    scale 1.25
     variable-refresh-rate on-demand=true
     focus-at-startup
 }
@@ -118,6 +118,8 @@ window-rule {
 window-rule {
     match title="^Picture-in-Picture$"
     open-floating true
+    default-column-width { fixed 640; }
+    default-window-height { fixed 360; }
     default-floating-position x=16 y=16 relative-to="bottom-right"
 }
 
@@ -169,31 +171,32 @@ window-rule {
 binds {
     Mod+Slash { show-hotkey-overlay; }
 
-    // ---- launch (dwl: Mod+Shift+Return terminal)
-    Mod+Shift+Return hotkey-overlay-title="Terminal: foot" { spawn "foot"; }
-    Mod+Space  hotkey-overlay-title="Launcher: Noctalia" { spawn-sh "noctalia msg panel-toggle launcher"; }
-    Mod+R      hotkey-overlay-title="Run: fuzzel" { spawn "fuzzel"; }
-    Mod+W      hotkey-overlay-title="Browser: Zen" { spawn "zen-beta"; }
-    Mod+Shift+W hotkey-overlay-title="Browser: Zen private" { spawn "zen-beta" "--private-window"; }
-    Mod+Shift+E hotkey-overlay-title="Files: Luciole" { spawn "luciole"; }
-    Mod+N      hotkey-overlay-title="Network menu" { spawn "networkmanager_dmenu"; }
-    Ctrl+Shift+X hotkey-overlay-title="KeePassXC" { spawn "keepassxc"; }
+    // ---- launch
+    Mod+Return   repeat=false hotkey-overlay-title="Terminal: foot" { spawn "foot"; }
+    Mod+Space    repeat=false hotkey-overlay-title="Launcher: Noctalia" { spawn-sh "noctalia msg panel-toggle launcher"; }
+    Mod+D        repeat=false hotkey-overlay-title="Run: fuzzel" { spawn "fuzzel"; }
+    Mod+W        repeat=false hotkey-overlay-title="Browser: Zen (focus or open)" { spawn "niri-focus-or-spawn" "^zen-beta$" "zen-beta"; }
+    Mod+Ctrl+W   repeat=false hotkey-overlay-title="Browser: new Zen window" { spawn "zen-beta"; }
+    Mod+Shift+W  repeat=false hotkey-overlay-title="Browser: Zen private" { spawn "zen-beta" "--private-window"; }
+    Mod+Shift+E  repeat=false hotkey-overlay-title="Files: Luciole" { spawn "luciole"; }
+    Mod+N        repeat=false hotkey-overlay-title="Network menu" { spawn "networkmanager_dmenu"; }
+    Mod+X        repeat=false hotkey-overlay-title="KeePassXC" { spawn "keepassxc"; }
 
     // ---- Noctalia surfaces
-    Mod+C        hotkey-overlay-title="Clipboard history" { spawn-sh "noctalia msg panel-toggle clipboard"; }
-    Mod+S        hotkey-overlay-title="Control center" { spawn-sh "noctalia msg panel-toggle control-center"; }
-    Mod+Alt+S    hotkey-overlay-title="Noctalia settings" { spawn-sh "noctalia msg settings-toggle"; }
+    Mod+C        repeat=false hotkey-overlay-title="Clipboard history" { spawn-sh "noctalia msg panel-toggle clipboard"; }
+    Mod+S        repeat=false hotkey-overlay-title="Control center" { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Mod+Alt+S    repeat=false hotkey-overlay-title="Noctalia settings" { spawn-sh "noctalia msg settings-toggle"; }
     Mod+Shift+X  hotkey-overlay-title="Lock" allow-when-locked=false { spawn-sh "noctalia msg session lock"; }
-    Ctrl+Shift+Q hotkey-overlay-title="Power menu" { spawn-sh "noctalia msg panel-toggle session"; }
+    Mod+Ctrl+X   repeat=false hotkey-overlay-title="Power menu" { spawn-sh "noctalia msg panel-toggle session"; }
     Alt+Tab       { spawn-sh "noctalia msg window-switcher hold"; }
     Alt+Shift+Tab { spawn-sh "noctalia msg window-switcher hold reverse"; }
 
     // ---- windows (dwl)
-    Mod+Shift+C repeat=false { close-window; }
-    Mod+Shift+Q { quit; }
+    Mod+Q repeat=false { close-window; }
+    Mod+Ctrl+Q { quit; }
     Mod+Shift+Space { toggle-window-floating; }
     Mod+Ctrl+Space  { switch-focus-between-floating-and-tiling; }
-    Mod+E       { fullscreen-window; }          // dwl togglefullscreen
+    Mod+E       { fullscreen-window; }
     Mod+F       { maximize-column; }            // monocle-ish
     Mod+Shift+F { maximize-window-to-edges; }
     Mod+Y       { toggle-column-tabbed-display; }
@@ -209,22 +212,28 @@ binds {
     Mod+Home  { focus-column-first; }
     Mod+End   { focus-column-last; }
 
-    // ---- move: Mod+Return = dwm zoom (focused window to the master spot)
-    Mod+Return { move-column-to-first; }
+    // ---- move: Mod+Ctrl+Return = dwm zoom (focused window to the master spot)
+    Mod+Ctrl+Return { move-column-to-first; }
     Mod+Ctrl+J { move-column-right; }
     Mod+Ctrl+K { move-column-left; }
     Mod+Ctrl+Down { move-window-down; }
     Mod+Ctrl+Up   { move-window-up; }
+    // Mod+Shift+J/K carry the window along to the next/previous tag at the ends.
+    Mod+Shift+J { move-window-down-or-to-workspace-down; }
+    Mod+Shift+K { move-window-up-or-to-workspace-up; }
 
-    // ---- size: h/l = dwm setmfact, i/d = incnmaster/decnmaster
+    // ---- size: h/l = dwm setmfact; I/O = stack the window into / split it out of a column
     Mod+H { set-column-width "-5%"; }
     Mod+L { set-column-width "+5%"; }
     Mod+Shift+H { set-window-height "-5%"; }
     Mod+Shift+L { set-window-height "+5%"; }
-    Mod+T { switch-preset-column-width; }
+    Mod+T       { switch-preset-column-width; }
+    Mod+Shift+T { switch-preset-window-height; }
     Mod+Ctrl+R { reset-window-height; }
+    Mod+Z      { center-column; }
+    Mod+Ctrl+F { expand-column-to-available-width; }
     Mod+I { consume-window-into-column; }
-    Mod+D { expel-window-from-column; }
+    Mod+O { expel-window-from-column; }
 
     // ---- tags: Mod+N views tag N, Mod+Shift+N sends the window there
     Mod+1 { focus-workspace "1"; }
@@ -245,6 +254,16 @@ binds {
     Mod+Shift+7 { move-window-to-workspace "7"; }
     Mod+Shift+8 { move-window-to-workspace "8"; }
     Mod+Shift+9 { move-window-to-workspace "9"; }
+    // Mod+Ctrl+N sends the whole column (a stacked master/stack column) to tag N.
+    Mod+Ctrl+1 { move-column-to-workspace "1"; }
+    Mod+Ctrl+2 { move-column-to-workspace "2"; }
+    Mod+Ctrl+3 { move-column-to-workspace "3"; }
+    Mod+Ctrl+4 { move-column-to-workspace "4"; }
+    Mod+Ctrl+5 { move-column-to-workspace "5"; }
+    Mod+Ctrl+6 { move-column-to-workspace "6"; }
+    Mod+Ctrl+7 { move-column-to-workspace "7"; }
+    Mod+Ctrl+8 { move-column-to-workspace "8"; }
+    Mod+Ctrl+9 { move-column-to-workspace "9"; }
     Mod+Tab { focus-workspace-previous; }      // dwl view previous tags
     Mod+0 repeat=false { toggle-overview; }    // dwl "view all tags"
     Mod+Page_Down { focus-workspace-down; }
@@ -259,25 +278,25 @@ binds {
     Mod+Shift+Period { move-window-to-monitor-right; }
 
     // ---- screenshots (old swhkd binds, now Noctalia's tool)
-    Mod+P       hotkey-overlay-title="Screenshot to clipboard" { spawn-sh "noctalia msg screenshot-fullscreen --no-annotate --copy-to-clipboard --no-save-to-file"; }
-    Mod+Shift+P hotkey-overlay-title="Screenshot to file" { spawn-sh "noctalia msg screenshot-fullscreen --no-annotate --no-copy-to-clipboard --save-to-file"; }
-    Alt+P       hotkey-overlay-title="Region to clipboard" { spawn-sh "noctalia msg screenshot-region --no-annotate --copy-to-clipboard --no-save-to-file"; }
-    Mod+Alt+P   hotkey-overlay-title="Region to file" { spawn-sh "noctalia msg screenshot-region --no-annotate --no-copy-to-clipboard --save-to-file"; }
-    Mod+Ctrl+P  hotkey-overlay-title="Region, annotate" { spawn-sh "noctalia msg screenshot-region --annotate"; }
+    Mod+P       repeat=false hotkey-overlay-title="Screenshot to clipboard" { spawn-sh "noctalia msg screenshot-fullscreen --no-annotate --copy-to-clipboard --no-save-to-file"; }
+    Mod+Shift+P repeat=false hotkey-overlay-title="Screenshot to file" { spawn-sh "noctalia msg screenshot-fullscreen --no-annotate --no-copy-to-clipboard --save-to-file"; }
+    Alt+P       repeat=false hotkey-overlay-title="Region to clipboard" { spawn-sh "noctalia msg screenshot-region --no-annotate --copy-to-clipboard --no-save-to-file"; }
+    Mod+Alt+P   repeat=false hotkey-overlay-title="Region to file" { spawn-sh "noctalia msg screenshot-region --no-annotate --no-copy-to-clipboard --save-to-file"; }
+    Mod+Ctrl+P  repeat=false hotkey-overlay-title="Region, annotate" { spawn-sh "noctalia msg screenshot-region --annotate"; }
     Alt+Shift+P hotkey-overlay-title="Colour picker" { spawn "hyprpicker" "-a"; }
     Print { screenshot; }                      // niri's own, as a fallback
+    Mod+Ctrl+Print { screenshot-window; }      // focused window only, to ~/Pictures/Screenshots
 
     // ---- media (old swhkd binds; volume through Noctalia for its OSD)
     XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
     XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg volume-down"; }
     XF86AudioMute        allow-when-locked=true { spawn-sh "noctalia msg volume-mute"; }
-    Mod+M                                       { spawn-sh "noctalia msg volume-mute"; }
+    Mod+M                allow-when-locked=true { spawn-sh "noctalia msg volume-mute"; }
     XF86AudioMicMute     allow-when-locked=true { spawn-sh "noctalia msg mic-mute"; }
     XF86AudioPlay        allow-when-locked=true { spawn "playerctl" "play-pause"; }
     XF86AudioPrev        allow-when-locked=true { spawn "playerctl" "previous"; }
     XF86AudioNext        allow-when-locked=true { spawn "playerctl" "next"; }
     XF86AudioStop        allow-when-locked=true { spawn "playerctl" "--all-players" "stop"; }
-    Mod+O                                       { spawn "playerctl" "--all-players" "stop"; }
     XF86MonBrightnessUp   allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }
     XF86MonBrightnessDown allow-when-locked=true { spawn-sh "noctalia msg brightness-down"; }
 }

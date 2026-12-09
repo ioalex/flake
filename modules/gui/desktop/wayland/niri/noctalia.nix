@@ -1,3 +1,8 @@
+let
+  # "wallpaper" derives the palette from the current wallpaper;
+  # "builtin" restores the Gruvbox palette set below.
+  themeSource = "wallpaper";
+in
 {
   den.aspects.gui.noctalia.homeManager = { config, ... }: {
     programs.noctalia = {
@@ -7,8 +12,8 @@
       settings = {
         theme = {
           mode = "dark";
-          source = "builtin";
-          builtin = "Gruvbox";
+          source = themeSource;
+          builtin = "Gruvbox"; # used when themeSource = "builtin"
 
           templates = {
             enable_builtin_templates = true;
@@ -41,13 +46,12 @@
 
         bar.main = {
           position = "top";
-          thickness = 30;
+          thickness = 26;
           radius = 0;
           margin_ends = 0;
           margin_edge = 0;
           shadow = false;
           start = [
-            "launcher"
             "workspaces"
             "active_window"
           ];
@@ -56,15 +60,29 @@
             "media"
             "tray"
             "notifications"
-            "clipboard"
             "network"
             "bluetooth"
             "volume"
-            "brightness"
-            "nightlight"
-            "control-center"
-            "session"
           ];
+        };
+
+        # Per-widget settings live under widget.<name>; anything under
+        # bar.<name> is treated as another bar.
+        widget = {
+          workspaces = {
+            hide_when_empty = true;
+            labels_only_when_occupied = true;
+          };
+          active_window.display = "text_only";
+          media = {
+            hide_when_no_media = true;
+            hide_when_idle = true;
+          };
+          tray.drawer = true;
+          notifications.hide_when_no_unread = true;
+          network.show_label = false;
+          bluetooth.hide_when_no_connected_device = true;
+          volume.peek = true;
         };
 
         wallpaper = {

@@ -87,8 +87,7 @@ zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
   READER=zathura \
   WM=dwl
 
-# not cached: the hook embeds the nix store path of direnv
-_evalcache "$(direnv hook zsh)"
+_evalcache ${commands[direnv]:A} hook zsh
 command -v mise >/dev/null && _evalcache mise activate zsh
 _evalcache zoxide init zsh
 _evalcache fzf --zsh
