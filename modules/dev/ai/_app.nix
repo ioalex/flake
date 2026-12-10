@@ -14,32 +14,25 @@ in
     inputs.nixpkgs.autoFollow = false;
   };
 
-  den.aspects.dev.${name} = {
-    provides.to-hosts =
-      (
-        if pkg == null then
-          { }
-        else
-          { nixos = { inputs', ... }: { environment.systemPackages = [ (llm inputs').${pkg} ]; }; }
-      )
-      // (
-        if cask == null then
-          { }
-        else
-          {
-            darwin = {
-              homebrew.casks = [ cask ];
-            };
-          }
-      );
-  }
-  // (
-    # omit homeManager block when empty
-    if home == [ ] then
-      { }
-    else
-      { homeManager = { inputs', ... }: { home.packages = map (p: (llm inputs').${p}) home; }; }
-  )
-  # additional attrset merged into aspect
-  // extra;
+  den.aspects.dev.${name} =
+    (
+      if pkg == null then
+        { }
+      else
+        {
+          provides.to-hosts.nixos = { inputs', ... }: {
+            environment.systemPackages = [ (llm inputs').${pkg} ];
+          };
+        }
+    )
+    // (if cask == null then { } else { brew.casks = [ cask ]; })
+    // (
+      # omit homeManager block when empty
+      if home == [ ] then
+        { }
+      else
+        { homeManager = { inputs', ... }: { home.packages = map (p: (llm inputs').${p}) home; }; }
+    )
+    # additional attrset merged into aspect
+    // extra;
 }

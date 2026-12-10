@@ -1,12 +1,6 @@
 {
-  den.aspects.gui.waylandCommon.homeManager =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
-    {
+  den.aspects.gui.waylandCommon = {
+    homeManager = { pkgs, ... }: {
       home.packages = with pkgs; [
         wl-clipboard
         grim
@@ -22,8 +16,10 @@
         "d %h/Pictures/Screenshots 0755 - - -"
         "d %h/Pictures/Wallpapers 0755 - - -"
       ];
+    };
 
-      gtk.gtk3.bookmarks = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
+    homeLinux = { config, ... }: {
+      gtk.gtk3.bookmarks = [
         "file://${config.home.homeDirectory}/Sync/den den"
         "file://${config.home.homeDirectory}/Sync Sync"
         "file://${config.home.homeDirectory}/pCloudDrive pCloudDrive"
@@ -31,4 +27,5 @@
         "file://${config.home.homeDirectory}/Projects Projects"
       ];
     };
+  };
 }

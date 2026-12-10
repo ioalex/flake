@@ -109,15 +109,13 @@
             };
           };
         };
-
-        xdg.configFile."spotify-flags.conf" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-          text = ''
-            --audio-api=pulseaudio
-            --enable-wayland-ime
-            --enable-features=UseOzonePlatform
-            --ozone-platform=wayland
-          '';
-        };
       };
+
+    homeLinux.xdg.configFile."spotify-flags.conf".text = ''
+      --audio-api=pulseaudio
+      --enable-wayland-ime
+      --enable-features=UseOzonePlatform
+      --ozone-platform=wayland
+    '';
   };
 }

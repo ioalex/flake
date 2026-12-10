@@ -1,4 +1,4 @@
-{ lib, ... }: {
+_: {
   den.aspects.storage.btrbk.includes = [
     (
       { host, ... }:
@@ -6,7 +6,7 @@
         impermanent = host.settings.storage.impermanence.enable;
         stateDir = if impermanent then "persist" else "root";
       in
-      lib.optionalAttrs (host.class == "nixos") {
+      {
         nixos = {
           systemd.tmpfiles.rules = [
             "d /.snapshots/home 0755 root root -"

@@ -1,6 +1,6 @@
 {
-  den.aspects.hardware.bluetooth.nixos = {
-    hardware.bluetooth = {
+  den.aspects.hardware.bluetooth = {
+    nixos.hardware.bluetooth = {
       enable = true;
       powerOnBoot = true;
       settings.General = {
@@ -8,7 +8,8 @@
         FastConnectable = true;
       };
     };
-    preservation.preserveAt."/persist".directories = [
+
+    persist.directories = [
       {
         directory = "/var/lib/bluetooth";
         mode = "0700";

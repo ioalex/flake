@@ -1,6 +1,6 @@
 {
-  den.aspects.hardware.upower.nixos = {
-    services.upower.enable = true;
-    preservation.preserveAt."/persist".directories = [ "/var/lib/upower" ];
+  den.aspects.hardware.upower = {
+    nixos.services.upower.enable = true;
+    persist.directories = [ "/var/lib/upower" ];
   };
 }

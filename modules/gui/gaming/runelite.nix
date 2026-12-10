@@ -1,9 +1,7 @@
 {
   den.aspects.gaming.runelite = {
-    provides.to-users.homeManager = { lib, pkgs, ... }: {
-      home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.runelite ];
-    };
+    provides.to-users.homeLinux = { pkgs, ... }: { home.packages = [ pkgs.runelite ]; };
 
-    darwin.homebrew.casks = [ "runelite" ];
+    brew.casks = [ "runelite" ];
   };
 }

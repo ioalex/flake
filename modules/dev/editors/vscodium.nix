@@ -315,6 +315,6 @@
         };
       };
 
-    provides.to-hosts.darwin.homebrew.casks = [ "vscodium" ];
+    brew.casks = [ "vscodium" ];
   };
 }

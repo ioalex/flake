@@ -9,7 +9,7 @@
     includes = [
       (
         { host, ... }:
-        lib.optionalAttrs (host.class == "nixos" && host.settings.storage.impermanence.enable) {
+        lib.optionalAttrs host.settings.storage.impermanence.enable {
           nixos =
             { config, utils, ... }:
             let

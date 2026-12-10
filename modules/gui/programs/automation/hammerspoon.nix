@@ -5,7 +5,7 @@
   };
 
   den.aspects.gui.hammerspoon = {
-    provides.to-hosts.darwin.homebrew.casks = [ "hammerspoon" ];
+    brew.casks = [ "hammerspoon" ];
 
     homeManager =
       { config, pkgs, ... }:

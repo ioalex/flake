@@ -55,6 +55,6 @@
       };
     };
 
-    provides.to-hosts.darwin.homebrew.casks = [ "zed" ];
+    brew.casks = [ "zed" ];
   };
 }

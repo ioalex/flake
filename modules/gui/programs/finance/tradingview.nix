@@ -2,10 +2,8 @@
   den.aspects.finance.tradingview = {
     includes = [ (den.batteries.unfree [ "tradingview" ]) ];
 
-    homeManager = { lib, pkgs, ... }: {
-      home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.tradingview ];
-    };
+    homeLinux = { pkgs, ... }: { home.packages = [ pkgs.tradingview ]; };
 
-    provides.to-hosts.darwin.homebrew.casks = [ "tradingview" ];
+    brew.casks = [ "tradingview" ];
   };
 }

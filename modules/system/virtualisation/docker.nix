@@ -26,12 +26,9 @@
     includes = [
       den.aspects.virtualisation.dockerFirewall
 
-      (
-        { host, ... }:
-        lib.optionalAttrs (host.class == "nixos") {
-          nixos.users.groups.docker.members = map (u: u.userName) (lib.attrValues host.users);
-        }
-      )
+      ({ host, ... }: {
+        nixos.users.groups.docker.members = map (u: u.userName) (lib.attrValues host.users);
+      })
     ];
   };
 }

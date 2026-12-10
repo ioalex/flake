@@ -20,7 +20,7 @@ in
   den.aspects.gui.zen =
     { host, ... }:
     {
-      provides.to-hosts.darwin.homebrew.casks = [ "zen" ];
+      brew.casks = [ "zen" ];
     }
     // lib.optionalAttrs (host.class == "nixos") {
       homeManager = {

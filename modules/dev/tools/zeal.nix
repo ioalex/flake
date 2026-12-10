@@ -1,5 +1,5 @@
 {
-  den.aspects.dev.zeal.homeManager =
+  den.aspects.dev.zeal.homeLinux =
     {
       config,
       lib,
@@ -43,17 +43,15 @@
       '';
     in
     {
-      config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-        home.packages = [ pkgs.zeal ];
+      home.packages = [ pkgs.zeal ];
 
-        home.activation.zealConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          conf="${config.xdg.configHome}/Zeal/Zeal.conf"
-          if [ ! -e "$conf" ]; then
-            $DRY_RUN_CMD mkdir -p "$(dirname "$conf")"
-            $DRY_RUN_CMD cp ${lib.escapeShellArg (toString zealConf)} "$conf"
-            $DRY_RUN_CMD chmod u+w "$conf"
-          fi
-        '';
-      };
+      home.activation.zealConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        conf="${config.xdg.configHome}/Zeal/Zeal.conf"
+        if [ ! -e "$conf" ]; then
+          $DRY_RUN_CMD mkdir -p "$(dirname "$conf")"
+          $DRY_RUN_CMD cp ${lib.escapeShellArg (toString zealConf)} "$conf"
+          $DRY_RUN_CMD chmod u+w "$conf"
+        fi
+      '';
     };
 }

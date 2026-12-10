@@ -17,7 +17,7 @@
       environment.systemPackages = [ pkgs.steamcmd ];
     };
 
-    darwin.homebrew.casks = [
+    brew.casks = [
       "steam"
       "steamcmd"
     ];

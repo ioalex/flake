@@ -2,23 +2,21 @@
   den.aspects.cli.wavemon = {
     provides.to-hosts.nixos.programs.wavemon.enable = true;
 
-    homeManager = { lib, pkgs, ... }: {
-      xdg.configFile."wavemon/wavemonrc" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-        text = ''
-          cisco_mac = off
-          sort_order = chan/sig
-          sort_ascending = off
-          scan_filter_band = both
-          scan_hidden_essids = on
-          stat_updates = 100
-          lhist_slot_size = 4
-          meter_smoothness = 0
-          info_updates = 10
-          override_auto_scale = off
-          transparent_bg = on
-          startup_screen = info screen
-        '';
-      };
+    homeLinux.xdg.configFile."wavemon/wavemonrc" = {
+      text = ''
+        cisco_mac = off
+        sort_order = chan/sig
+        sort_ascending = off
+        scan_filter_band = both
+        scan_hidden_essids = on
+        stat_updates = 100
+        lhist_slot_size = 4
+        meter_smoothness = 0
+        info_updates = 10
+        override_auto_scale = off
+        transparent_bg = on
+        startup_screen = info screen
+      '';
     };
   };
 }

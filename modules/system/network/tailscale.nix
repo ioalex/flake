@@ -11,14 +11,14 @@
           trustedInterfaces = [ "tailscale0" ];
           checkReversePath = "loose";
         };
-        preservation.preserveAt."/persist".directories = [
-          {
-            directory = "/var/lib/tailscale";
-            mode = "0700";
-          }
-        ];
       };
-      darwin.homebrew.casks = [ "tailscale-app" ];
+      persist.directories = [
+        {
+          directory = "/var/lib/tailscale";
+          mode = "0700";
+        }
+      ];
+      brew.casks = [ "tailscale-app" ];
     };
   };
 
