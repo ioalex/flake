@@ -85,5 +85,46 @@
       };
     };
     make-shells.default.inputsFrom = [ config.treefmt.build.devShell ];
+
+    files.file.".editorconfig".text = ''
+      root = true
+
+      [*]
+      charset = utf-8
+      end_of_line = lf
+      insert_final_newline = true
+      trim_trailing_whitespace = true
+      indent_style = space
+      indent_size = 2
+
+      [*.{kdl,py}]
+      indent_size = 4
+
+      # Aligned continuation lines, so only the style is checked, not the width.
+      [{justfile,*.md,*.el,*.conf}]
+      indent_size = unset
+
+      # Shell functions mix 2 and 4 spaces (and one-space bodies).
+      [modules/cli/shell/_shell/functions/*]
+      indent_size = unset
+
+      # Compiled Neovim spell file, not text.
+      [*.spl]
+      charset = unset
+      end_of_line = unset
+      insert_final_newline = unset
+      trim_trailing_whitespace = unset
+      indent_style = unset
+      indent_size = unset
+
+      # Existing tab-indented lines, left as written.
+      [{modules/cli/shell/_zsh/extras/misc/yazi.zsh,modules/gui/programs/automation/_hammerspoon/binds.lua,modules/gui/desktop/wayland/niri/_niri/config.kdl}]
+      indent_style = unset
+      indent_size = unset
+
+      # Trailing spaces inside prompt text.
+      [modules/gui/programs/automation/_espanso/match/gpt-prompts/marketing.yml]
+      trim_trailing_whitespace = false
+    '';
   };
 }

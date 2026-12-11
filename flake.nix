@@ -48,6 +48,9 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    files = {
+      url = "github:sini/files";
+    };
     flake-file = {
       url = "github:denful/flake-file";
     };

@@ -28,6 +28,12 @@ in
       description = "Default PGP/GPG signing key.";
     };
 
+    githubUsername = mkOption {
+      type = types.nonEmptyStr;
+      default = "ioalex";
+      description = "Default GitHub username.";
+    };
+
     domain = mkOption {
       type = types.nonEmptyStr;
       default = "notalex.org";

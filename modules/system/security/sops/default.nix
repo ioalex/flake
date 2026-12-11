@@ -1,6 +1,6 @@
 { inputs, lib, ... }:
 let
-  secretsDir = ../../../secrets;
+  secretsDir = ../../../../secrets;
 in
 {
   flake-file.inputs.sops-nix = {

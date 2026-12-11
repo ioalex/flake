@@ -17,9 +17,14 @@ write-flake:
     nix run .#write-flake
     nix flake lock
 
+# Write generated repo files (.sops.yaml, .editorconfig) from sini/files
+[group("nix")]
+write-files:
+    nix run .#write-files
+
 # Build and activate this machine (override: just switch atlas)
 [group("nix")]
-switch target=host: write-flake
+switch target=host: write-flake write-files
     just _rebuild switch "{{ target }}"
 
 # Build this configuration without activating (nh shows the package diff)

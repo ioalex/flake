@@ -14,6 +14,7 @@ in
     instantiate = inputs.nixpkgs-nixos.lib.nixosSystem;
     users.${username} = { };
     syncthingId = "BA35ZP7-5S7DF55-VC47VKH-6LV5JWE-A6EMI3W-OTRMLXH-E6LKEWX-T3DJQAG";
+    ageKey = "age1w0utyqtacc4hca2vj5e4zhlfhj59w96a7dwk8pth5w5mpz0heefsuwr63t";
 
     settings.storage = {
       btrfsLayout = {
