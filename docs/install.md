@@ -158,7 +158,7 @@ If the machine will not boot after enforcement is on, or anything shows an inval
 Then, on the machine:
 
 ```sh
-cd ~/Sync/den   # or wherever you cloned the den
+cd ~/den   # or wherever you cloned the den
 just switch
 ```
 

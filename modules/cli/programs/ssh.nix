@@ -1,6 +1,27 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   inherit (config) vars;
+  # One Host entry per host that opts in (settings.cli.ssh.enable, default true).
+  hostEntries = lib.concatMapAttrs (
+    _system: hosts:
+    lib.concatMapAttrs (
+      name: h:
+      let
+        cfg = h.settings.cli.ssh;
+      in
+      lib.optionalAttrs cfg.enable {
+        "${name} ${vars.username}-${name}" =
+          sshHost (
+            {
+              inherit name;
+            }
+            // lib.optionalAttrs (cfg.user != null) { inherit (cfg) user; }
+            // lib.optionalAttrs (cfg.port != null) { inherit (cfg) port; }
+          )
+          // lib.optionalAttrs (cfg.hostName != null) { HostName = cfg.hostName; };
+      }
+    ) hosts
+  ) config.den.hosts;
   sshHost =
     {
       name,
@@ -15,6 +36,33 @@ let
     };
 in
 {
+  den.aspects.cli.ssh.settings = {
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Generate an ssh client Host entry for this host.";
+    };
+
+    hostName = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      example = "192.168.1.20";
+      description = "Override HostName (default: <name>.<tailnet>).";
+    };
+
+    user = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      default = null;
+      description = "Override User (default: vars.username).";
+    };
+
+    port = lib.mkOption {
+      type = lib.types.nullOr lib.types.port;
+      default = null;
+      description = "Override Port (default: vars.ssh.port).";
+    };
+  };
+
   den.aspects.cli.ssh.homeManager =
     {
       config,
@@ -29,12 +77,10 @@ in
         enable = true;
         enableDefaultConfig = false;
         includes = [ "${config.home.homeDirectory}/.ssh/config.local" ];
-        settings = {
+        settings = hostEntries // {
           "alex-*" = {
             User = vars.username;
           };
-          "atlas alex-atlas" = sshHost { name = "atlas"; };
-          "mbp alex-mbp" = sshHost { name = "mbp"; };
           forge = sshHost {
             name = "git";
             on = "domain";

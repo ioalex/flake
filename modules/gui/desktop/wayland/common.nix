@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config) vars;
+in
 {
   den.aspects.gui.waylandCommon = {
     homeManager = { pkgs, ... }: {
@@ -20,7 +24,7 @@
 
     homeLinux = { config, ... }: {
       gtk.gtk3.bookmarks = [
-        "file://${config.home.homeDirectory}/Sync/den den"
+        "file://${config.home.homeDirectory}/${vars.denDir} den"
         "file://${config.home.homeDirectory}/Sync Sync"
         "file://${config.home.homeDirectory}/pCloudDrive pCloudDrive"
         "file://${config.home.homeDirectory}/pCloudDrive/Media Media"

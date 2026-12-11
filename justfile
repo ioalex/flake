@@ -97,6 +97,13 @@ lint:
     nix develop --command statix check .
     nix develop --command deadnix --fail .
 
+# Auto-fix statix and deadnix findings, then reformat (review with git diff)
+[group("nix")]
+lint-fix:
+    nix develop --command statix fix .
+    nix develop --command deadnix --edit .
+    nix fmt
+
 # Eval atlas and mbp toplevels (no build)
 [group("nix")]
 eval:

@@ -48,7 +48,7 @@ in
 
     denDir = mkOption {
       type = types.nonEmptyStr;
-      default = "Sync/den";
+      default = "den";
       description = "Path of the den checkout relative to the home directory.";
     };
 

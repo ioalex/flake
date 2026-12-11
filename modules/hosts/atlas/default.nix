@@ -16,21 +16,31 @@ in
     syncthingId = "BA35ZP7-5S7DF55-VC47VKH-6LV5JWE-A6EMI3W-OTRMLXH-E6LKEWX-T3DJQAG";
     ageKey = "age1w0utyqtacc4hca2vj5e4zhlfhj59w96a7dwk8pth5w5mpz0heefsuwr63t";
 
-    settings.storage = {
-      btrfsLayout = {
-        disk = "/dev/disk/by-id/nvme-Samsung_SSD_9100_PRO_with_Heatsink_2TB_S7ZNNJ0Y800937X";
-        serial = "S7ZNNJ0Y800937X";
-        protectedSerials = [ "S7YFNJ0YB08170V" ];
-        ramGiB = 64;
-        hibernate = false;
+    settings = {
+      storage = {
+        btrfsLayout = {
+          disk = "/dev/disk/by-id/nvme-Samsung_SSD_9100_PRO_with_Heatsink_2TB_S7ZNNJ0Y800937X";
+          serial = "S7ZNNJ0Y800937X";
+          protectedSerials = [ "S7YFNJ0YB08170V" ];
+          ramGiB = 64;
+          hibernate = false;
+        };
+        # ephemeral root - state lives in /persist
+        impermanence.enable = true;
       };
-      # ephemeral root - state lives in /persist
-      impermanence.enable = true;
-    };
 
-    settings.hardware = {
-      cpu.vendor = "amd";
-      gpu.vendor = "amd";
+      networking = {
+        ssh.interfaces = [
+          "wlp11s0"
+          "eno1"
+        ];
+        avahi.interface = "eno1";
+      };
+
+      hardware = {
+        cpu.vendor = "amd";
+        gpu.vendor = "amd";
+      };
     };
   };
 
@@ -57,10 +67,6 @@ in
     nixos = { pkgs, ... }: {
       system.stateVersion = "27.05";
       boot.kernelPackages = pkgs.linuxPackages_zen;
-      networking.sshInterfaces = [
-        "wlp11s0"
-        "eno1"
-      ];
     };
   };
 }

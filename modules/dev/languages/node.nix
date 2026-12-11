@@ -1,24 +1,26 @@
 {
   den.aspects.dev.node.homeManager = { config, pkgs, ... }: {
-    home.packages = with pkgs; [
-      nodejs
-      pnpm
-      eslint_d
-      npm-check-updates
-    ];
+    home = {
+      packages = with pkgs; [
+        nodejs
+        pnpm
+        eslint_d
+        npm-check-updates
+      ];
 
-    home.sessionVariables = {
-      NPM_CONFIG_USERCONFIG = "${config.xdg.configHome}/npm/npmrc";
-      PNPM_HOME = "${config.xdg.dataHome}/pnpm";
-      NODE_REPL_HISTORY = "${config.xdg.dataHome}/node_repl_history";
+      sessionVariables = {
+        NPM_CONFIG_USERCONFIG = "${config.xdg.configHome}/npm/npmrc";
+        PNPM_HOME = "${config.xdg.dataHome}/pnpm";
+        NODE_REPL_HISTORY = "${config.xdg.dataHome}/node_repl_history";
+      };
+
+      # pnpm takes priority
+      sessionPath = [
+        "${config.xdg.dataHome}/pnpm"
+        "${config.xdg.dataHome}/pnpm/bin"
+        "${config.xdg.dataHome}/npm/bin"
+      ];
     };
-
-    # pnpm takes priority
-    home.sessionPath = [
-      "${config.xdg.dataHome}/pnpm"
-      "${config.xdg.dataHome}/pnpm/bin"
-      "${config.xdg.dataHome}/npm/bin"
-    ];
 
     xdg.configFile."npm/npmrc".text = ''
       init.license=MIT
