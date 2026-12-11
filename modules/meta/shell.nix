@@ -7,6 +7,7 @@
     make-shells.default = {
       name = "den";
       packages = with pkgs; [
+        nvfetcher
         nil
         just
       ];

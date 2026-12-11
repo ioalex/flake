@@ -1,0 +1,28 @@
+{
+    "niri-pip": {
+        "cargoLock": {
+            "Cargo.lock": [
+                "sha256-ArpJiP_wLEaeXu5KRihonRQRQEl+maJH8Vbh40bBXqM=/Cargo.lock",
+                {}
+            ]
+        },
+        "date": null,
+        "extract": null,
+        "name": "niri-pip",
+        "passthru": null,
+        "pinned": false,
+        "src": {
+            "deepClone": false,
+            "fetchSubmodules": false,
+            "leaveDotGit": false,
+            "name": null,
+            "owner": "t1ktakdev",
+            "repo": "niri-pip",
+            "rev": "v0.3.2",
+            "sha256": "sha256-ArpJiP/wLEaeXu5KRihonRQRQEl+maJH8Vbh40bBXqM=",
+            "sparseCheckout": [],
+            "type": "github"
+        },
+        "version": "v0.3.2"
+    }
+}

@@ -1,0 +1,69 @@
+# niri-pip settings (https://github.com/t1ktakdev/niri-pip), managed by Home Manager.
+# Anything not set here keeps niri-pip's built-in defaults.
+
+[pip]
+# Match the PiP window rule in ../_niri/config.kdl: 480x270, top-right, 16px gap.
+profile = "medium"
+position = "top-right"
+gap = 16
+
+# niri-pip insets by margins + gap; the margins default to 18 each.
+[margins]
+top = 0
+right = 0
+bottom = 0
+left = 0
+
+# Zen's app-id is "zen-beta", which none of the built-in browser detectors match,
+# so this mirrors the firefox-pip detector for Zen. Setting [[detectors]] replaces
+# the built-in list, so the defaults are repeated below.
+[[detectors]]
+name = "zen-pip"
+action = "pip"
+title_regex = "(?i)^picture-in-picture$"
+app_id_regex = "(?i)^zen(-beta|-twilight)?$"
+score = 150
+compact_bonus = 10
+aspect_16_9_bonus = 10
+new_window_bonus = 5
+
+[[detectors]]
+name = "chromium-empty-app-id"
+action = "pip"
+title_regex = "(?i)^picture(?:[ -]?in[ -]?)picture$"
+app_id_regex = "^$"
+score = 155
+compact_bonus = 10
+aspect_16_9_bonus = 10
+empty_app_id_bonus = 20
+new_window_bonus = 5
+
+[[detectors]]
+name = "firefox-pip"
+action = "pip"
+title_regex = "(?i)^picture-in-picture$"
+app_id_regex = "(?i)^(firefox|org\\.mozilla\\.firefox)$"
+score = 150
+compact_bonus = 10
+aspect_16_9_bonus = 10
+new_window_bonus = 5
+
+[[detectors]]
+name = "chromium-family-pip"
+action = "pip"
+title_regex = "(?i)^picture(?:[ -]?in[ -]?)picture$"
+app_id_regex = "(?i)(chrome|chromium|brave|vivaldi|edge)"
+score = 145
+compact_bonus = 10
+aspect_16_9_bonus = 10
+new_window_bonus = 5
+
+[[detectors]]
+name = "generic-pip-title"
+action = "pip"
+title_regex = "(?i)^picture(?:[ -]?in[ -]?)picture$"
+max_width = 1280
+max_height = 900
+score = 105
+compact_bonus = 5
+aspect_16_9_bonus = 5
