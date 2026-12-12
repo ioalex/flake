@@ -26,7 +26,7 @@ in
           PasswordAuthentication = false;
           KbdInteractiveAuthentication = false;
           PermitRootLogin = "no";
-          AllowUsers = map (u: u.userName) (lib.attrValues host.users);
+          AllowUsers = host.userNames;
           X11Forwarding = false;
           AllowAgentForwarding = false;
           MaxAuthTries = 3;

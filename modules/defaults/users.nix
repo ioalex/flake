@@ -12,8 +12,6 @@
   ];
 
   den.aspects.defaults.trustedUsers.includes = [
-    ({ host, ... }: {
-      nixos.nix.settings.trusted-users = map (u: u.userName) (lib.attrValues host.users);
-    })
+    ({ host, ... }: { nixos.nix.settings.trusted-users = host.userNames; })
   ];
 }

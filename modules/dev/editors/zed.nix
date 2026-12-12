@@ -3,7 +3,6 @@
     homeManager = { lib, pkgs, ... }: {
       programs.zed-editor = {
         enable = true;
-        package = if pkgs.stdenv.hostPlatform.isLinux then pkgs.zed-editor else null;
 
         extensions = [
           "nix"
@@ -54,6 +53,9 @@
         };
       };
     };
+
+    # macOS gets Zed from the cask
+    homeDarwin.programs.zed-editor.package = null;
 
     brew.casks = [ "zed" ];
   };

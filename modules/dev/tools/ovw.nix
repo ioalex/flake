@@ -1,6 +1,6 @@
 {
   den.aspects.dev.ovw.homeManager =
-    { pkgs, ... }:
+    { config, pkgs, ... }:
     let
       ovw = pkgs.buildGoModule {
         pname = "ovw";
@@ -21,8 +21,9 @@
 
       xdg.configFile."ovw/config.toml".source = (pkgs.formats.toml { }).generate "ovw-config.toml" {
         roots = [
-          "~/Projects"
-          "~/Sync"
+          config.dots.dirs.projects
+          config.dots.dirs.sync
+          config.dots.root
           "/srv/docker"
         ];
         max_depth = 0;

@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ inputs, ... }:
 let
   installAddon = slug: {
     installation_mode = "force_installed";
@@ -17,42 +17,39 @@ in
     inputs.home-manager.follows = "home-manager";
   };
 
-  den.aspects.gui.zen =
-    { host, ... }:
-    {
-      brew.casks = [ "zen" ];
-    }
-    // lib.optionalAttrs (host.class == "nixos") {
-      homeManager = {
-        imports = [ inputs.zen-browser.homeModules.beta ];
+  den.aspects.gui.zen = {
+    brew.casks = [ "zen" ];
 
-        programs.zen-browser = {
-          enable = true;
-          policies = {
-            DisableAppUpdate = true;
-            DisableTelemetry = true;
-            DontCheckDefaultBrowser = true;
-            DisablePocket = true;
-            DisableFirefoxStudies = true;
-            OfferToSaveLogins = false;
-            PasswordManagerEnabled = false;
-            EnableTrackingProtection = {
-              Value = true;
-              Cryptomining = true;
-              Fingerprinting = true;
-            };
-            ExtensionSettings = {
-              "uBlock0@raymondhill.net" = installAddon "ublock-origin";
-              "keepassxc-browser@keepassxc.org" = installAddon "keepassxc-browser";
-            };
-            Preferences = {
-              "browser.aboutConfig.showWarning" = pref false;
-              "browser.tabs.warnOnClose" = pref false;
-              "widget.use-xdg-desktop-portal.file-picker" = pref 1;
-              "media.hardware-video-decoding.force-enabled" = pref true;
-            };
+    homeLinux = {
+      imports = [ inputs.zen-browser.homeModules.beta ];
+
+      programs.zen-browser = {
+        enable = true;
+        policies = {
+          DisableAppUpdate = true;
+          DisableTelemetry = true;
+          DontCheckDefaultBrowser = true;
+          DisablePocket = true;
+          DisableFirefoxStudies = true;
+          OfferToSaveLogins = false;
+          PasswordManagerEnabled = false;
+          EnableTrackingProtection = {
+            Value = true;
+            Cryptomining = true;
+            Fingerprinting = true;
+          };
+          ExtensionSettings = {
+            "uBlock0@raymondhill.net" = installAddon "ublock-origin";
+            "keepassxc-browser@keepassxc.org" = installAddon "keepassxc-browser";
+          };
+          Preferences = {
+            "browser.aboutConfig.showWarning" = pref false;
+            "browser.tabs.warnOnClose" = pref false;
+            "widget.use-xdg-desktop-portal.file-picker" = pref 1;
+            "media.hardware-video-decoding.force-enabled" = pref true;
           };
         };
       };
     };
+  };
 }

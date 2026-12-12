@@ -25,7 +25,6 @@
       {
         programs.vscodium = {
           enable = true;
-          package = if pkgs.stdenv.hostPlatform.isLinux then pkgs.vscodium else null;
 
           mutableExtensionsDir = false;
 
@@ -306,14 +305,17 @@
           };
         };
 
-        home.sessionPath = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-          "/Applications/VSCodium.app/Contents/Resources/app/bin"
-        ];
-
         home.sessionVariables = {
           CODEEDITOR = "codium";
         };
       };
+
+    # macOS gets VSCodium from the cask
+    homeDarwin = { lib, ... }: {
+      programs.vscodium.package = null;
+      # after the language toolchain paths, as before the class split
+      home.sessionPath = lib.mkAfter [ "/Applications/VSCodium.app/Contents/Resources/app/bin" ];
+    };
 
     brew.casks = [ "vscodium" ];
   };

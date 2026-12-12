@@ -1,9 +1,21 @@
-{ den, lib, ... }:
+{
+  config,
+  den,
+  lib,
+  ...
+}:
 let
   inherit (lib) mkOption types;
 in
 {
-  den = {
+  options.fleet.hosts = mkOption {
+    type = types.attrsOf types.raw;
+    readOnly = true;
+    default = lib.concatMapAttrs (_system: hosts: hosts) config.den.hosts;
+    description = "Every den host, flattened across systems and keyed by host name.";
+  };
+
+  config.den = {
     reservedKeys = [ "settings" ];
 
     schema = {
@@ -11,6 +23,14 @@ in
         isStrict = true;
 
         imports = [
+          ({ config, ... }: {
+            options.userNames = mkOption {
+              type = types.listOf types.str;
+              readOnly = true;
+              default = map (u: u.userName) (lib.attrValues config.users);
+              description = "System account names of this host's users.";
+            };
+          })
           {
             options = {
               settings = mkOption {

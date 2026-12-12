@@ -1,6 +1,6 @@
 { config, lib, ... }:
 let
-  allHosts = lib.concatMapAttrs (_system: hosts: hosts) config.den.hosts;
+  allHosts = config.fleet.hosts;
   hostNames = lib.attrNames hosts;
   # Every host-user entry with an age key, as { name, key }.
   hostUserEntries = lib.concatMap (

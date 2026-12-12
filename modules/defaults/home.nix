@@ -1,4 +1,9 @@
-{ config, den, ... }:
+{
+  config,
+  den,
+  inputs,
+  ...
+}:
 let
   denDir = config.vars.denDir;
 in
@@ -29,9 +34,9 @@ in
       { config, lib, ... }:
       let
         inherit (lib) mkOption types;
-
         link =
           {
+            check ? true,
             force ? true,
             live ? (source == null),
             path ? null,
@@ -41,17 +46,41 @@ in
             if path == null then
               throw "dots.link: `path` (repo-relative string, e.g. modules/gui/...) is required when live = true"
             else
+              # a live link to a path missing from the repo would dangle on disk
+              assert lib.assertMsg (!check || builtins.pathExists (inputs.self + "/${path}"))
+                "dots.link: `${path}` does not exist in the den repo (check the path, or `git add` a new file for git flake refs)";
               {
-                source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/${denDir}/${path}";
+                source = config.lib.file.mkOutOfStoreSymlink "${root}/${path}";
                 inherit force;
               }
           else if source == null then
             throw "dots.link: `source` (a Nix path, e.g. ./_nvim) is required when live = false"
           else
             { inherit force source; };
+        root = "${config.home.homeDirectory}/${denDir}";
       in
       {
         options.dots = {
+          root = mkOption {
+            type = types.str;
+            readOnly = true;
+            description = "Absolute path of the den checkout (home directory plus `vars.denDir`).";
+          };
+
+          dirs = {
+            projects = mkOption {
+              type = types.str;
+              readOnly = true;
+              description = "Absolute path of ~/Projects.";
+            };
+
+            sync = mkOption {
+              type = types.str;
+              readOnly = true;
+              description = "Absolute path of the ~/Sync Syncthing folder.";
+            };
+          };
+
           link = mkOption {
             type = types.raw;
             readOnly = true;
@@ -91,7 +120,13 @@ in
         };
 
         config.dots = {
-          inherit link;
+          inherit link root;
+
+          dirs = {
+            projects = "${config.home.homeDirectory}/Projects";
+            sync = "${config.home.homeDirectory}/Sync";
+          };
+
           live =
             path:
             link {

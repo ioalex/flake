@@ -16,7 +16,7 @@
           enable = true;
           setSessionVariables = true;
           createDirectories = true;
-          projects = "${config.home.homeDirectory}/Projects";
+          projects = config.dots.dirs.projects;
           templates = null;
           publicShare = null;
         };

@@ -1,4 +1,4 @@
-{ den, lib, ... }: {
+{ den, ... }: {
   den.aspects.virtualisation.docker = {
     nixos = {
       virtualisation.docker = {
@@ -23,12 +23,8 @@
       };
     };
 
-    includes = [
-      den.aspects.virtualisation.dockerFirewall
+    includes = [ den.aspects.virtualisation.dockerFirewall ];
 
-      ({ host, ... }: {
-        nixos.users.groups.docker.members = map (u: u.userName) (lib.attrValues host.users);
-      })
-    ];
+    provides.to-users.user.extraGroups = [ "docker" ];
   };
 }

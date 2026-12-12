@@ -1,12 +1,8 @@
-{ den, lib, ... }: {
-  den.aspects.profiles.hosts.server.includes = [
-    den.aspects.virtualisation.docker
+{ den, ... }: {
+  den.aspects.profiles.hosts.server = {
+    includes = [ den.aspects.virtualisation.docker ];
 
     # Linger every user on the host, user services start at boot without user login
-    ({ host, ... }: {
-      nixos.users.users = lib.mapAttrs' (
-        _: u: lib.nameValuePair u.userName { linger = true; }
-      ) host.users;
-    })
-  ];
+    provides.to-users.user.linger = true;
+  };
 }

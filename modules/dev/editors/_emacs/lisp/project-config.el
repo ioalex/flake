@@ -24,7 +24,7 @@
   (magit-diff-refine-hunk t)
   (magit-save-repository-buffers 'dontask)
   ;; Don't let Magit ask about every unsaved buffer in every repo you touch
-  (magit-repository-directories `(("~/Sync/nix" . 0))))
+  (magit-repository-directories `(("~/den" . 0))))
 
 ;; Shows a diff-mode fringe/margin indicator for unstaged hunks, useful while
 ;; editing without needing to run `magit-status` every time.

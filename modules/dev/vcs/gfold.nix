@@ -4,8 +4,9 @@
 
     xdg.configFile."gfold/config.toml".source = (pkgs.formats.toml { }).generate "gfold-config.toml" {
       paths = [
-        "${config.home.homeDirectory}/Projects"
-        "${config.home.homeDirectory}/Sync"
+        config.dots.dirs.projects
+        config.dots.dirs.sync
+        config.dots.root
         "${config.xdg.configHome}"
       ];
       display_mode = "Classic";
