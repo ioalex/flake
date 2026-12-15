@@ -37,37 +37,31 @@ _:
             # };
             default_session = {
               user = "greeter";
-              command = lib.escapeShellArgs (
-                [
-                  (lib.getExe pkgs.tuigreet)
-                  "--time"
-                  "--time-format"
-                  "%a %d %b  %H:%M"
-                  "--greeting"
-                  config.networking.hostName
-                  "--remember"
-                  "--remember-user-session"
-                  "--asterisks"
-                  "--sessions"
-                  sessions
-                  "--theme"
-                  theme
-                  "--width"
-                  "64"
-                  "--window-padding"
-                  "2"
-                  "--container-padding"
-                  "2"
-                  "--power-shutdown"
-                  "${systemctl} poweroff"
-                  "--power-reboot"
-                  "${systemctl} reboot"
-                ]
-                ++ lib.optionals config.programs.niri.enable [
-                  "--cmd"
-                  "${config.programs.niri.package}/bin/niri-session"
-                ]
-              );
+              command = lib.escapeShellArgs [
+                (lib.getExe pkgs.tuigreet)
+                "--time"
+                "--time-format"
+                "%a %d %b  %H:%M"
+                "--greeting"
+                config.networking.hostName
+                "--remember"
+                "--remember-user-session"
+                "--asterisks"
+                "--sessions"
+                sessions
+                "--theme"
+                theme
+                "--width"
+                "64"
+                "--window-padding"
+                "2"
+                "--container-padding"
+                "2"
+                "--power-shutdown"
+                "${systemctl} poweroff"
+                "--power-reboot"
+                "${systemctl} reboot"
+              ];
             };
           };
         };
