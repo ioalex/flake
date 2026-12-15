@@ -41,10 +41,10 @@ just secrets-age-pub ./atlas_host_ed25519.pub     # → age1…, goes in .sops.y
 
 `.sops.yaml` already has an `&atlas` recipient (`age1w0u…`). Check it matches this key with the command above. If not, replace it, then run `just secrets-updatekeys` once `secrets/atlas.yaml` exists.
 
-`just install-atlas` now places the key for you. The format step wipes the disk, so the recipe copies the key into the freshly mounted `@persist` subvolume (`/mnt/persist/etc/ssh/ssh_host_ed25519_key`, mode 600, and `.pub`, mode 644, both root-owned) after disko has formatted and mounted everything and before `nixos-install` runs:
+`just new-host atlas` now places the key for you. The format step wipes the disk, so the recipe copies the key into the freshly mounted `@persist` subvolume (`/mnt/persist/etc/ssh/ssh_host_ed25519_key`, mode 600, and `.pub`, mode 644, both root-owned) after disko has formatted and mounted everything and before `nixos-install` runs:
 
 ```sh
-just install-atlas S7ZNNJ0Y800937X ./atlas_host_ed25519    # second argument defaults to ./atlas_host_ed25519
+just new-host atlas S7ZNNJ0Y800937X ./atlas_host_ed25519    # third argument defaults to ./<name>_host_ed25519
 ```
 
 Before it formats anything the recipe refuses to continue unless the key and its `.pub` exist, the key's age form equals `&atlas` in `.sops.yaml`, `secrets/atlas.yaml` exists, and the key can decrypt both `root-password` and `alex-password`. If you install by hand instead (disko mount, then `nixos-install`), copy the key yourself, as in `docs/install.md` section 3.
@@ -82,7 +82,7 @@ Then `git add secrets/atlas.yaml`. A secret pointing at an untracked file fails 
 
 ### Pre-install checks
 
-`just install-atlas` runs these itself. To run them by hand on mbp (or the installer) before the first boot:
+`just new-host atlas` runs these itself. To run them by hand on mbp (or the installer) before the first boot:
 
 ```sh
 # 1. The host public key is the &atlas recipient in .sops.yaml
@@ -94,7 +94,7 @@ SOPS_AGE_KEY="$(ssh-to-age -private-key -i ./atlas_host_ed25519)" sops -d secret
 # the decrypted YAML must contain alex-password and root-password
 ```
 
-`just install-atlas` runs both checks itself and refuses to format the disk if either fails. Use `ssh-to-age -private-key` as above: sops's `SOPS_AGE_SSH_PRIVATE_KEY_FILE` only decrypts files encrypted to an `ssh-ed25519` recipient, not to the `age1…` recipients that `ssh-to-age` produces.
+`just new-host` runs both checks itself and refuses to format the disk if either fails. Use `ssh-to-age -private-key` as above: sops's `SOPS_AGE_SSH_PRIVATE_KEY_FILE` only decrypts files encrypted to an `ssh-ed25519` recipient, not to the `age1…` recipients that `ssh-to-age` produces.
 
 `sops -d` can also use `SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt` (alex's key) to edit or inspect the file; the host-key check above is the one that must pass for atlas to decrypt at boot.
 
@@ -166,7 +166,7 @@ just secrets-age-pub /mnt/persist/etc/ssh/ssh_host_ed25519_key.pub
 SOPS_AGE_KEY="$(ssh-to-age -private-key -i /mnt/persist/etc/ssh/ssh_host_ed25519_key)" sops -d secrets/atlas.yaml
 ```
 
-If the key is wrong, copy the pre-generated key into `/mnt/persist/etc/ssh` again (modes 600/644, owner root) and reboot. If the hashes are wrong, `just secrets-edit atlas`, `git add` the file, and rebuild from the installer (`just install-atlas` only if you intend to format again; otherwise remount and `nixos-install` / `nixos-rebuild` in the target). `/persist/secrets/*.passwd` is never read: `security.sopsPasswords` is always included.
+If the key is wrong, copy the pre-generated key into `/mnt/persist/etc/ssh` again (modes 600/644, owner root) and reboot. If the hashes are wrong, `just secrets-edit atlas`, `git add` the file, and rebuild from the installer (`just new-host` only if you intend to format again; otherwise remount and `nixos-install` / `nixos-rebuild` in the target). `/persist/secrets/*.passwd` is never read: `security.sopsPasswords` is always included.
 
 ## Day to day
 

@@ -2,10 +2,6 @@ set shell := ["bash", "-uc"]
 
 host := `uname -n | cut -d. -f1`
 
-# The only disk disko may format. Never the Windows disk.
-atlas_serial := "S7ZNNJ0Y800937X"
-windows_serial := "S7YFNJ0YB08170V"
-
 # List just recipes
 [group("just")]
 default:
@@ -307,7 +303,7 @@ install-nix:
       exit 0
     fi
     if [[ -e /etc/NIXOS ]]; then
-      echo "This is NixOS; use the installer ISO and just install-atlas, not this recipe."
+      echo "This is NixOS; use the installer ISO and just new-host <name>, not this recipe."
       exit 1
     fi
     echo "This will install Determinate Nix by running a remote script with sudo:"
@@ -321,29 +317,67 @@ install-nix:
     esac
     curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
 
-# Format and mount the atlas NixOS disk with disko, seed /persist, then nixos-install.
-# Run from the installer ISO, from a checkout with secrets/atlas.yaml git-tracked.
-# Never touches the Windows disk (serial S7YFNJ0YB08170V). Needs the pre-generated
-# atlas host key (see docs/sops.md); it is copied to /persist/etc/ssh after
-# formatting and before nixos-install.
+# Format and mount a host's NixOS disk with disko, seed /persist, then nixos-install.
+# Run from the installer ISO, from a checkout with secrets/<name>.yaml git-tracked.
+# <name> is any nixosConfiguration. The disk, its serial, the protected (e.g. Windows)
+# serials, whether the host has /persist and where its Secure Boot keys live all come
+# from the flake (settings.storage.btrfsLayout and the host's aspects), not from here.
+# Needs the pre-generated <name> host key (see docs/sops.md); it is copied to
+# /persist/etc/ssh after formatting and before nixos-install.
 # After checking `ls -l /dev/disk/by-id`, run:
-# just install-atlas S7ZNNJ0Y800937X ./atlas_host_ed25519
+# just new-host atlas S7ZNNJ0Y800937X ./atlas_host_ed25519
 [group("install")]
-install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
+new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
     #!/usr/bin/env bash
     set -euo pipefail
-    target_serial="{{ atlas_serial }}"
-    windows_serial="{{ windows_serial }}"
-    device="$(nix eval --raw .#nixosConfigurations.atlas.config.disko.devices.disk.nixos.device)"
+    name={{ quote(name) }}
+
+    hosts="$(nix eval --raw .#nixosConfigurations --apply 'c: builtins.concatStringsSep " " (builtins.attrNames c)')"
+    if [[ " $hosts " != *" $name "* ]]; then
+      echo "Refusing: '$name' is not a nixosConfiguration of this flake."
+      echo "NixOS hosts: $hosts"
+      echo "(a new host's files must be git-added first: a git flake ignores untracked files)"
+      exit 1
+    fi
+
+    # Everything host-specific comes from the flake: the disko device, the serial it must
+    # contain, the serials that must never be formatted, whether there is a /persist, and
+    # the Secure Boot key directory (empty when the host has no lanzaboote).
+    facts="$(nix eval --raw ".#nixosConfigurations.$name.config" --apply '
+      c: let g = c.system.build.installGuard; in
+      builtins.concatStringsSep "\n" [
+        c.disko.devices.disk.nixos.device
+        g.serial
+        (builtins.concatStringsSep " " g.protectedSerials)
+        (if c.fileSystems ? "/persist" then "yes" else "no")
+        (if c.boot.lanzaboote.enable or false then c.boot.lanzaboote.pkiBundle else "")
+      ]')"
+    mapfile -t fact <<<"$facts"
+    device="${fact[0]}"
+    target_serial="${fact[1]}"
+    read -r -a protected_serials <<<"${fact[2]}"
+    has_persist="${fact[3]}"
+    sbctl_dir="${fact[4]:-}"
+
+    if [[ "$target_serial" == TODO* || "$device" == *TODO* ]]; then
+      echo "Refusing: set settings.storage.btrfsLayout (disk and serial) in modules/hosts/$name first."
+      echo "  disk:   $device"
+      echo "  serial: $target_serial"
+      exit 1
+    fi
 
     echo "=== Disk check ==="
     echo "Flake target (storage.btrfsLayout): $device"
     echo "Allowed serial:  $target_serial"
-    echo "Windows serial:  $windows_serial  (must never appear in the target)"
+    by_id_pattern="$target_serial"
+    for p in "${protected_serials[@]}"; do
+      echo "Protected serial: $p  (must never appear in the target)"
+      by_id_pattern+="|$p"
+    done
     echo ""
     echo "Names on this machine:"
     if [[ -d /dev/disk/by-id ]]; then
-      ls -l /dev/disk/by-id | grep -E -- "$target_serial|$windows_serial" || true
+      ls -l /dev/disk/by-id | grep -E -- "$by_id_pattern" || true
     else
       echo "(no /dev/disk/by-id; this is not a Linux installer environment)"
     fi
@@ -354,7 +388,7 @@ install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
     if [[ "$confirm" != "$target_serial" ]]; then
       echo "Refusing: no confirm, or confirm does not match the allowed serial."
       echo "Verify the by-id name above, then run:"
-      echo "  just install-atlas $target_serial"
+      echo "  just new-host $name $target_serial"
       exit 1
     fi
 
@@ -363,10 +397,12 @@ install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
       echo "  $device"
       exit 1
     fi
-    if [[ "$device" == *"$windows_serial"* ]]; then
-      echo "Refusing: flake disk path contains the Windows serial."
-      exit 1
-    fi
+    for p in "${protected_serials[@]}"; do
+      if [[ "$device" == *"$p"* ]]; then
+        echo "Refusing: flake disk path contains the protected serial $p."
+        exit 1
+      fi
+    done
     if [[ ! -e "$device" ]]; then
       echo "Refusing: $device does not exist on this machine."
       exit 1
@@ -377,13 +413,15 @@ install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
         echo "Refusing: lsblk serial is '$serial', expected $target_serial."
         exit 1
       fi
-      if [[ -n "$serial" && "$serial" == "$windows_serial" ]]; then
-        echo "Refusing: lsblk serial is the Windows disk."
-        exit 1
-      fi
+      for p in "${protected_serials[@]}"; do
+        if [[ -n "$serial" && "$serial" == "$p" ]]; then
+          echo "Refusing: lsblk serial is the protected disk $p."
+          exit 1
+        fi
+      done
     fi
 
-    # The host key decrypts secrets/atlas.yaml at first boot. A wrong or missing key
+    # The host key decrypts secrets/$name.yaml at first boot. A wrong or missing key
     # locks every account (mutableUsers = false), so check it before formatting.
     host_key="{{ HOST_KEY }}"
     host_key="${host_key#HOST_KEY=}"
@@ -391,30 +429,31 @@ install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
     if [[ ! -f "$host_key" || ! -f "$host_key_pub" ]]; then
       echo "Refusing: host key not found: $host_key and $host_key_pub"
       echo "Pre-generate it (docs/sops.md section 2) and pass its path:"
-      echo "  ssh-keygen -t ed25519 -N \"\" -C root@atlas -f ./atlas_host_ed25519"
-      echo "  just install-atlas $target_serial ./atlas_host_ed25519"
+      echo "  ssh-keygen -t ed25519 -N \"\" -C root@$name -f ./${name}_host_ed25519"
+      echo "  just new-host $name $target_serial ./${name}_host_ed25519"
       exit 1
     fi
     tool() { local t="$1"; shift; if command -v "$t" >/dev/null; then "$t" "$@"; else nix run "nixpkgs#$t" -- "$@"; fi; }
-    expected_age="$(sed -nE 's/^ *- &atlas +(age1[a-z0-9]+).*/\1/p' .sops.yaml)"
+    expected_age="$(sed -nE "s/^ *- &${name} +(age1[a-z0-9]+).*/\1/p" .sops.yaml)"
     actual_age="$(tool ssh-to-age -i "$host_key_pub")"
     if [[ -z "$expected_age" || "$actual_age" != "$expected_age" ]]; then
-      echo "Refusing: $host_key_pub is age $actual_age, but .sops.yaml &atlas is '$expected_age'."
+      echo "Refusing: $host_key_pub is age $actual_age, but .sops.yaml &$name is '$expected_age'."
+      echo "(set ageKey in modules/hosts/$name, then just write-files)"
       exit 1
     fi
-    if [[ ! -f secrets/atlas.yaml ]]; then
-      echo "Refusing: secrets/atlas.yaml does not exist (just secrets-edit atlas, then git add it)."
+    if [[ ! -f "secrets/$name.yaml" ]]; then
+      echo "Refusing: secrets/$name.yaml does not exist (just secrets-edit $name, then git add it)."
       exit 1
     fi
     # sops cannot use an SSH private key for an ssh-to-age recipient; give it the age form.
     host_age_key="$(tool ssh-to-age -private-key -i "$host_key")"
-    for name in root-password alex-password; do
-      if ! SOPS_AGE_KEY="$host_age_key" tool sops -d --extract "[\"$name\"]" secrets/atlas.yaml >/dev/null; then
-        echo "Refusing: the host key cannot decrypt $name from secrets/atlas.yaml."
+    for secret in root-password alex-password; do
+      if ! SOPS_AGE_KEY="$host_age_key" tool sops -d --extract "[\"$secret\"]" "secrets/$name.yaml" >/dev/null; then
+        echo "Refusing: the host key cannot decrypt $secret from secrets/$name.yaml."
         exit 1
       fi
     done
-    echo "Host key OK: matches &atlas, and decrypts root-password and alex-password."
+    echo "Host key OK: matches &$name, and decrypts root-password and alex-password."
     echo ""
 
     # Same caches and keys as vars.nix.caches (modules/meta/config.nix). The outer
@@ -440,27 +479,39 @@ install-atlas CONFIRM="" HOST_KEY="./atlas_host_ed25519":
       --option extra-substituters "$substituters" \
       --option extra-trusted-public-keys "$public_keys" \
       run --inputs-from . disko#disko -- \
-      --mode destroy,format,mount --yes-wipe-all-disks --flake "$(pwd)#atlas"
-    for m in /mnt /mnt/boot /mnt/nix /mnt/persist; do
-      if ! mountpoint -q "$m"; then
-        echo "Refusing to continue: $m is not mounted after disko."
+      --mode destroy,format,mount --yes-wipe-all-disks --flake "$(pwd)#$name"
+    mounts=(/mnt /mnt/boot /mnt/nix)
+    seed=/mnt
+    if [[ "$has_persist" == yes ]]; then
+      mounts+=(/mnt/persist)
+      seed=/mnt/persist
+    fi
+    for mnt in "${mounts[@]}"; do
+      if ! mountpoint -q "$mnt"; then
+        echo "Refusing to continue: $mnt is not mounted after disko."
         exit 1
       fi
     done
 
     # Seed /persist after formatting (formatting would wipe anything placed earlier).
-    # The sbctl and nixos directories must exist on first boot, because preservation
-    # bind-mounts run before tmpfiles.
-    sudo install -d -m 0755 -o root -g root /mnt/persist/etc/ssh /mnt/persist/var/lib/nixos
-    sudo install -d -m 0700 -o root -g root /mnt/persist/var/lib/sbctl
-    sudo install -m 0600 -o root -g root "$host_key" /mnt/persist/etc/ssh/ssh_host_ed25519_key
-    sudo install -m 0644 -o root -g root "$host_key_pub" /mnt/persist/etc/ssh/ssh_host_ed25519_key.pub
+    # The nixos directory, and the Secure Boot key directory on hosts with lanzaboote,
+    # must exist on first boot, because preservation bind-mounts run before tmpfiles.
+    sudo install -d -m 0755 -o root -g root "$seed/etc/ssh" "$seed/var/lib/nixos"
+    if [[ -n "$sbctl_dir" ]]; then
+      sudo install -d -m 0700 -o root -g root "$seed$sbctl_dir"
+    fi
+    sudo install -m 0600 -o root -g root "$host_key" "$seed/etc/ssh/ssh_host_ed25519_key"
+    sudo install -m 0644 -o root -g root "$host_key_pub" "$seed/etc/ssh/ssh_host_ed25519_key.pub"
 
-    echo "Installing .#atlas into /mnt (safe to rerun this step alone if it fails partway)"
-    nixroot nixos-install --flake "$(pwd)#atlas" --no-root-passwd \
+    echo "Installing .#$name into /mnt (safe to rerun this step alone if it fails partway)"
+    nixroot nixos-install --flake "$(pwd)#$name" --no-root-passwd \
       --option extra-substituters "$substituters" \
       --option extra-trusted-public-keys "$public_keys"
 
     echo ""
-    echo "Installed. Host key, /persist/var/lib/sbctl (0700) and /persist/var/lib/nixos are in place."
+    if [[ -n "$sbctl_dir" ]]; then
+      echo "Installed. Host key, $seed$sbctl_dir (0700) and $seed/var/lib/nixos are in place."
+    else
+      echo "Installed. Host key and $seed/var/lib/nixos are in place."
+    fi
     echo "Next: docs/install.md section 3 (optional uid-map copy), sudo umount -R /mnt, then reboot."

@@ -45,7 +45,7 @@ let
         hostUsers host ++ [ host ]
       )
     ) hostNames;
-  # Anchors are kept because `just install-atlas` reads `&atlas` from this file.
+  # Anchors are kept because `just new-host <name>` reads `&<name>` from this file.
   sopsYaml = lib.concatLines (
     [ "keys:" ]
     ++ lib.mapAttrsToList (name: key: "  - &${name} ${key}") recipients

@@ -100,6 +100,12 @@ in
       in
       {
         nixos = {
+          # Read by just new-host (nix eval), so its disk guards come from these settings.
+          system.build.installGuard = {
+            inherit serial;
+            protectedSerials = protected;
+          };
+
           assertions = [
             {
               assertion = lib.hasPrefix "/dev/disk/by-id/" disk;

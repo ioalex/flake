@@ -6,6 +6,7 @@
   perSystem = { pkgs, ... }: {
     make-shells.default = {
       name = "den";
+      env.DEVSHELL_NAME = "den";
       packages = with pkgs; [
         nvfetcher
         nil

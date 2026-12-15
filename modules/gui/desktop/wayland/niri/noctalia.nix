@@ -63,6 +63,7 @@ in
             "network"
             "bluetooth"
             "volume"
+            "battery"
           ];
         };
 
@@ -83,6 +84,8 @@ in
           network.show_label = false;
           bluetooth.hide_when_no_connected_device = true;
           volume.peek = true;
+          # system battery only if exists
+          battery.device = "BAT0";
         };
 
         wallpaper = {

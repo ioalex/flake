@@ -9,6 +9,12 @@ input {
         repeat-delay 250
         repeat-rate 40
     }
+    // Laptops; ignored where there's no touchpad. dwt = disable while typing.
+    touchpad {
+        tap
+        dwt
+        natural-scroll
+    }
     // Focus follows the pointer, without scrolling the view under you.
     focus-follows-mouse max-scroll-amount="0%"
     // Mod+N on the tag you're already on jumps back to the previous one.

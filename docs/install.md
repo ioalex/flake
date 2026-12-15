@@ -1,6 +1,6 @@
 # Installing the den
 
-This is the atlas install and setup guide for this repository. It replaces the short standalone-Nix notes that used to live in `~/Sync/nix/docs/install.org`, and adds the NixOS install flow used by `just install-atlas`.
+This is the atlas install and setup guide for this repository. It replaces the short standalone-Nix notes that used to live in `~/Sync/nix/docs/install.org`, and adds the NixOS install flow used by `just new-host <name>`. The same recipe installs any NixOS host in the flake (atlas, midas, or one you add later); atlas is the worked example.
 
 Login passwords on NixOS hosts are yescrypt hashes in `secrets/<host>.yaml` (`security.sopsPasswords`, included from `profiles/host/base.nix`). For atlas that is `secrets/atlas.yaml` with `alex-password` and `root-password`, decrypted at first boot by sops-nix with the SSH host key in `/persist/etc/ssh`. Prepare that file and the host key **before** you install — see `docs/sops.md`. Do not use `passwd`: `/etc/shadow` lives on the ephemeral root and is wiped at every boot.
 
@@ -26,7 +26,7 @@ just switch   # runs write-flake first, then rebuilds
 
 Do this from the NixOS installer ISO, with this repo available (clone it, so `flake.nix` and `flake.lock` come with it). The Windows disk must never be formatted.
 
-`flake.nix` and `flake.lock` are committed. `just switch` runs `just write-flake` first, so `flake.nix` is regenerated from the modules. `secrets/atlas.yaml` must already exist, be git-tracked, and contain `alex-password` and `root-password` — evaluation and the first boot both need it. Prepare the host key and secrets file (section 0) before you format the disk; `just install-atlas` re-checks both.
+`flake.nix` and `flake.lock` are committed. `just switch` runs `just write-flake` first, so `flake.nix` is regenerated from the modules. `secrets/atlas.yaml` must already exist, be git-tracked, and contain `alex-password` and `root-password` — evaluation and the first boot both need it. Prepare the host key and secrets file (section 0) before you format the disk; `just new-host atlas` re-checks both.
 
 ### 0. Prepare secrets and the host key
 
@@ -43,7 +43,7 @@ SOPS_AGE_KEY="$(ssh-to-age -private-key -i ./atlas_host_ed25519)" sops -d secret
 # decrypted YAML must contain alex-password and root-password
 ```
 
-Take `atlas_host_ed25519` and `atlas_host_ed25519.pub` with you to the installer (not in git; `atlas_host_ed25519*` is git-ignored). `just install-atlas` copies them into `/persist` for you during the install (section 2) and repeats the two checks above before it formats anything.
+Take `atlas_host_ed25519` and `atlas_host_ed25519.pub` with you to the installer (not in git; `atlas_host_ed25519*` is git-ignored). `just new-host` copies them into `/persist` for you during the install (section 2) and repeats the two checks above before it formats anything.
 
 ### 1. Confirm the disk
 
@@ -69,25 +69,27 @@ If a later boot fails with a Secure Boot or invalid-signature error, go back int
 ### 2. Format, seed `/persist` and install
 
 ```sh
-just install-atlas S7ZNNJ0Y800937X ./atlas_host_ed25519
+just new-host atlas S7ZNNJ0Y800937X ./atlas_host_ed25519
 ```
 
-The second argument is the path to the pre-generated host key (its `.pub` must sit beside it) and defaults to `./atlas_host_ed25519`.
+The first argument is the host name (any `nixosConfiguration`; the recipe refuses anything else and lists the ones it knows). The second is the disk serial, and the third is the path to the pre-generated host key (its `.pub` must sit beside it); it defaults to `./<name>_host_ed25519`.
+
+Nothing host-specific lives in the justfile. The recipe reads the disk, its serial, the protected serials, whether the host has `/persist` and where its Secure Boot keys live from the flake (`settings.storage.btrfsLayout` and the host's aspects), so a new host only needs those settings, an `ageKey` and a secrets file.
 
 Before anything is formatted the recipe refuses to run unless:
 
-- the serial is on the command line, matches the flake disk, matches `lsblk`, and is not the Windows serial;
-- the host key and its `.pub` exist, and the key's age form equals `&atlas` in `.sops.yaml`;
-- `secrets/atlas.yaml` exists and that host key can decrypt `root-password` and `alex-password` from it.
+- the serial is on the command line, matches the flake disk, matches `lsblk`, and is not one of the host's `protectedSerials` (for atlas, the Windows disk), and the flake disk is not still a `TODO` placeholder;
+- the host key and its `.pub` exist, and the key's age form equals `&<name>` in `.sops.yaml`;
+- `secrets/<name>.yaml` exists and that host key can decrypt `root-password` and `alex-password` from it.
 
 It then archives the flake into the store as root (newer Nix otherwise fails with a missing `/nix/store/…-source`), garbage-collects the ISO's store, and runs `disko --mode destroy,format,mount --flake .#atlas`, which wipes only the serial-pinned flake disk and mounts every subvolume under `/mnt` (`@persist` at `/mnt/persist`). It does not use `disko-install`, because that builds the whole closure in the live ISO's RAM-backed store first and runs out of space (`No space left on device`). After checking `/mnt`, `/mnt/boot`, `/mnt/nix` and `/mnt/persist` are mounted, it seeds:
 
-| Destination under `/persist`       | Mode | Why                                                         |
-| ---------------------------------- | ---- | ----------------------------------------------------------- |
-| `etc/ssh/ssh_host_ed25519_key`     | 600  | sops-nix decrypts the user passwords with it at first boot  |
-| `etc/ssh/ssh_host_ed25519_key.pub` | 644  | public half; sshd and `ssh-to-age` expect it beside the key |
-| `var/lib/sbctl` (empty directory)  | 700  | the Secure Boot key bind-mount source must exist at boot    |
-| `var/lib/nixos` (empty directory)  | 755  | the uid/gid-map bind-mount source must exist at boot        |
+| Destination under `/persist`       | Mode | Why                                                                  |
+| ---------------------------------- | ---- | -------------------------------------------------------------------- |
+| `etc/ssh/ssh_host_ed25519_key`     | 600  | sops-nix decrypts the user passwords with it at first boot           |
+| `etc/ssh/ssh_host_ed25519_key.pub` | 644  | public half; sshd and `ssh-to-age` expect it beside the key          |
+| `var/lib/sbctl` (empty directory)  | 700  | Secure Boot hosts only: the key bind-mount source must exist at boot |
+| `var/lib/nixos` (empty directory)  | 755  | the uid/gid-map bind-mount source must exist at boot                 |
 
 Then it runs `nixos-install --flake .#atlas --no-root-passwd` (as root, with the same caches as `vars.nix.caches`), which substitutes and builds straight into `/mnt/nix/store` on the disk. If that step fails partway, rerun just the `nixos-install` line; what it already fetched stays on the disk. The target stays mounted at `/mnt` when the recipe finishes, so `sudo umount -R /mnt` before rebooting. Secure Boot is on in the atlas aspect from the first generation (`boot.secureBoot`); enforcement must stay off in the BIOS until first-boot key generation and enrollment have finished (section 4).
 
@@ -115,7 +117,7 @@ sudo umount -R /mnt
 
 Then reboot. Keep the installer USB until Secure Boot is enrolled, enforcement is on, and the checks in the next section have passed.
 
-If you install by hand instead of `just install-atlas` (disko mount, then `nixos-install`), seed `/mnt/persist` yourself first:
+If you install by hand instead of `just new-host` (disko mount, then `nixos-install`), seed `/mnt/persist` yourself first:
 
 ```sh
 P=/mnt/persist
@@ -126,7 +128,7 @@ sudo install -d -m 0700 $P/var/lib/sbctl
 sudo install -d -m 0755 $P/var/lib/nixos
 ```
 
-To pre-generate the Secure Boot keys instead of letting first boot do it, run `sudo nix shell nixpkgs#sbctl --command sbctl create-keys` in the installer, copy `/var/lib/sbctl/.` to `$P/var/lib/sbctl/` (mode 700) and, for a hand install, also to `/mnt/var/lib/sbctl` **before** `nixos-install` so lanzaboote signs the first generation. After `just install-atlas` the first generation stays unsigned until first boot re-signs the ESP; that is fine while enforcement is off.
+To pre-generate the Secure Boot keys instead of letting first boot do it, run `sudo nix shell nixpkgs#sbctl --command sbctl create-keys` in the installer, copy `/var/lib/sbctl/.` to `$P/var/lib/sbctl/` (mode 700) and, for a hand install, also to `/mnt/var/lib/sbctl` **before** `nixos-install` so lanzaboote signs the first generation. After `just new-host atlas` the first generation stays unsigned until first boot re-signs the ESP; that is fine while enforcement is off.
 
 ### 4. First boot
 
@@ -192,7 +194,7 @@ just secrets-age-pub /mnt/persist/etc/ssh/ssh_host_ed25519_key.pub
 SOPS_AGE_KEY="$(ssh-to-age -private-key -i /mnt/persist/etc/ssh/ssh_host_ed25519_key)" sops -d secrets/atlas.yaml
 ```
 
-If the key is wrong, copy the pre-generated key into `/mnt/persist/etc/ssh` again (modes 600/644, owner root) as in the hand-install block in section 3, unmount and reboot. If the hashes are wrong, `just secrets-edit atlas`, `git add secrets/atlas.yaml`, and rebuild the target (do not re-run `just install-atlas` unless you intend to format the disk). `/persist/secrets/*.passwd` is never read: `security.sopsPasswords` is always included.
+If the key is wrong, copy the pre-generated key into `/mnt/persist/etc/ssh` again (modes 600/644, owner root) as in the hand-install block in section 3, unmount and reboot. If the hashes are wrong, `just secrets-edit atlas`, `git add secrets/atlas.yaml`, and rebuild the target (do not re-run `just new-host` unless you intend to format the disk). `/persist/secrets/*.passwd` is never read: `security.sopsPasswords` is always included.
 
 `just dry-run` previews a rebuild without activating. After this first switch, `nh` is on `PATH` (it lives in the base user profile).
 
@@ -225,3 +227,38 @@ Once sops is working, two more secrets already sitting outside the flake are goo
 - **Syncthing cert and key** — device identity lives in Syncthing's config directory (`cert.pem` and `key.pem`; on Linux usually under `~/.local/state/syncthing` or `~/.config/syncthing`, on macOS under `~/Library/Application Support/Syncthing`). The flake already records atlas's `syncthingId`. Shipping the cert and key via sops lets a rebuilt machine keep that same device identity instead of minting a new one. The wiring is already in `modules/services/syncthing.nix`; it switches on per host once `secrets/syncthing/<host>.yaml` holds that host's `cert` and `key` — steps in `docs/sops.md` (section 5a).
 
 Neither of these should be committed in plaintext.
+
+## Installing midas (ThinkPad X1 Carbon Gen 6)
+
+midas follows the atlas flow above with these differences. It has one NVMe disk and no Windows disk, uses `profiles.hosts.laptop` instead of `server` and `gaming`, and has no Secure Boot (skip section 1b).
+
+Before you start:
+
+1. Boot the installer and run `lsusb | grep -i 06cb`. It should show `06cb:009a`, the reader the `hardware.fingerprint` aspect (python-validity) is built for. If it shows something else, the aspect won't drive it.
+2. Run `ls -l /dev/disk/by-id/ | grep nvme`. Put the `nvme-<model>_<serial>` name and its serial in `settings.storage.btrfsLayout` (`disk` and `serial`). Set `ramGiB` to 8 or 16.
+3. Compare `nixos-generate-config --show-hardware-config` with `modules/hosts/midas/hardware.nix`.
+4. In the BIOS: update through fwupd or Lenovo to at least 1.30, set Config > Power > Sleep State to **Linux** (S3), and set Config > Thunderbolt BIOS Assist Mode to **Enabled**.
+
+Then do section 0 with `midas` in place of `atlas`:
+
+1. `ssh-keygen -t ed25519 -N "" -C root@midas -f ./midas_host_ed25519`.
+2. Set `ageKey` in `modules/hosts/midas/default.nix` to the output of `just secrets-age-pub ./midas_host_ed25519.pub`, then run `just write-files` so `.sops.yaml` gains `&midas`.
+3. `just secrets-edit midas`, add `alex-password` and `root-password`, then `git add secrets/midas.yaml .sops.yaml modules/hosts/midas modules/profiles/host/laptop.nix`.
+
+midas does not evaluate until `secrets/midas.yaml` exists, because `security.sopsPasswords` reads it. Then run:
+
+```sh
+just new-host midas <serial> ./midas_host_ed25519
+```
+
+After first boot, enroll a finger. With `python-validity`, the sensor may first need Lenovo's firmware:
+
+```sh
+sudo systemctl stop python3-validity
+sudo validity-sensors-firmware
+sudo systemctl start python3-validity
+fprintd-enroll
+fprintd-verify
+```
+
+The fingerprint works for `sudo` and polkit. It is off for greetd and `login`, so the Noctalia lock screen still asks for the password. Note that python-validity lets anyone at the keyboard enroll a finger without a password.
