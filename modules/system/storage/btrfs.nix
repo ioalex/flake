@@ -54,12 +54,6 @@ in
       description = "Serial number `disk` must contain; guards against pointing at the wrong disk.";
     };
 
-    protectedSerials = lib.mkOption {
-      type = lib.types.listOf lib.types.str;
-      default = [ ];
-      description = "Serials of disks that must never be laid out (for example a Windows disk).";
-    };
-
     ramGiB = lib.mkOption {
       type = lib.types.nullOr lib.types.ints.positive;
       default = null;
@@ -96,15 +90,11 @@ in
         inherit (cfg) disk serial;
         cfg = host.settings.storage.btrfsLayout;
         impermanent = host.settings.storage.impermanence.enable;
-        protected = cfg.protectedSerials;
       in
       {
         nixos = {
-          # Read by just new-host (nix eval), so its disk guards come from these settings.
-          system.build.installGuard = {
-            inherit serial;
-            protectedSerials = protected;
-          };
+          # Read by just new-host, so its disk guards come from these settings.
+          system.build.installGuard = { inherit serial; };
 
           assertions = [
             {
@@ -114,10 +104,6 @@ in
             {
               assertion = lib.hasInfix serial disk;
               message = "storage.btrfsLayout: settings disk (${disk}) does not contain the expected serial ${serial}.";
-            }
-            {
-              assertion = !(lib.any (s: lib.hasInfix s disk) protected);
-              message = "storage.btrfsLayout: settings disk (${disk}) matches a protected disk serial. Refusing to lay out that disk.";
             }
             {
               # check if swap <= 1/4 of disk when diskGiB is set

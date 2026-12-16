@@ -19,9 +19,8 @@ in
     settings = {
       storage = {
         btrfsLayout = {
-          # TODO(midas): the nvme-<model>_<serial> name from `ls -l /dev/disk/by-id` on the installer
-          # disk = "/dev/disk/by-id/...";
-          # serial = "...";
+          disk = "/dev/disk/by-id/nvme-KINGSTON_SNV2S1000G_50026B768618AAB7";
+          serial = "50026B768618AAB7";
           ramGiB = 16;
           # hibernating to the btrfs swapfile needs resume_offset, which btrfsLayout doesn't set
           hibernate = false;

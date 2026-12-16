@@ -21,7 +21,6 @@ in
         btrfsLayout = {
           disk = "/dev/disk/by-id/nvme-Samsung_SSD_9100_PRO_with_Heatsink_2TB_S7ZNNJ0Y800937X";
           serial = "S7ZNNJ0Y800937X";
-          protectedSerials = [ "S7YFNJ0YB08170V" ];
           ramGiB = 64;
           hibernate = false;
         };

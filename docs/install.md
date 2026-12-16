@@ -47,13 +47,13 @@ Take `atlas_host_ed25519` and `atlas_host_ed25519.pub` with you to the installer
 
 ### 1. Confirm the disk
 
-Atlas may only format the Samsung 9100 PRO whose serial is `S7ZNNJ0Y800937X`. The Windows disk is serial `S7YFNJ0YB08170V` — do not touch it.
+Atlas may only format the Samsung 9100 PRO whose serial is `S7ZNNJ0Y800937X`.
 
 ```sh
-ls -l /dev/disk/by-id/ | grep -E 'S7ZNNJ0Y800937X|S7YFNJ0YB08170V'
+ls -l /dev/disk/by-id/ | grep 'S7ZNNJ0Y800937X'
 ```
 
-The flake path is the `nvme-Samsung_…_S7ZNNJ0Y800937X` name (not the `nvme-eui.…` name, and not a `-part*` entry). If the model string differs from `settings.storage.btrfsLayout.disk` in `modules/hosts/atlas/default.nix`, fix it there before proceeding (`serial` and `protectedSerials` sit beside it); evaluation will fail if the serial does not match.
+The flake path is the `nvme-Samsung_…_S7ZNNJ0Y800937X` name (not the `nvme-eui.…` name, and not a `-part*` entry). If the model string differs from `settings.storage.btrfsLayout.disk` in `modules/hosts/atlas/default.nix`, fix it there before proceeding (`serial` sits beside it); evaluation will fail if the serial does not match.
 
 ### 1b. Prepare Secure Boot in firmware
 
@@ -74,11 +74,11 @@ just new-host atlas S7ZNNJ0Y800937X ./atlas_host_ed25519
 
 The first argument is the host name (any `nixosConfiguration`; the recipe refuses anything else and lists the ones it knows). The second is the disk serial, and the third is the path to the pre-generated host key (its `.pub` must sit beside it); it defaults to `./<name>_host_ed25519`.
 
-Nothing host-specific lives in the justfile. The recipe reads the disk, its serial, the protected serials, whether the host has `/persist` and where its Secure Boot keys live from the flake (`settings.storage.btrfsLayout` and the host's aspects), so a new host only needs those settings, an `ageKey` and a secrets file.
+Nothing host-specific lives in the justfile. The recipe reads the disk, its serial, whether the host has `/persist` and where its Secure Boot keys live from the flake (`settings.storage.btrfsLayout` and the host's aspects), so a new host only needs those settings, an `ageKey` and a secrets file.
 
 Before anything is formatted the recipe refuses to run unless:
 
-- the serial is on the command line, matches the flake disk, matches `lsblk`, and is not one of the host's `protectedSerials` (for atlas, the Windows disk), and the flake disk is not still a `TODO` placeholder;
+- the serial is on the command line, matches the flake disk and matches `lsblk`, and the flake disk is not still a `TODO` placeholder;
 - the host key and its `.pub` exist, and the key's age form equals `&<name>` in `.sops.yaml`;
 - `secrets/<name>.yaml` exists and that host key can decrypt `root-password` and `alex-password` from it.
 

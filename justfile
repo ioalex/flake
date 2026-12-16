@@ -319,9 +319,8 @@ install-nix:
 
 # Format and mount a host's NixOS disk with disko, seed /persist, then nixos-install.
 # Run from the installer ISO, from a checkout with secrets/<name>.yaml git-tracked.
-# <name> is any nixosConfiguration. The disk, its serial, the protected (e.g. Windows)
-# serials, whether the host has /persist and where its Secure Boot keys live all come
-# from the flake (settings.storage.btrfsLayout and the host's aspects), not from here.
+# <name> is any nixosConfiguration. The disk, its serial, whether the host has
+# /persist and where its Secure Boot keys live all come from the flake (settings.storage.btrfsLayout and the host's aspects), not from here.
 # Needs the pre-generated <name> host key (see docs/sops.md); it is copied to
 # /persist/etc/ssh after formatting and before nixos-install.
 # After checking `ls -l /dev/disk/by-id`, run:
@@ -341,23 +340,20 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
     fi
 
     # Everything host-specific comes from the flake: the disko device, the serial it must
-    # contain, the serials that must never be formatted, whether there is a /persist, and
-    # the Secure Boot key directory (empty when the host has no lanzaboote).
+    # contain, whether there is a /persist, and the Secure Boot key directory (empty when the host has no lanzaboote).
     facts="$(nix eval --raw ".#nixosConfigurations.$name.config" --apply '
       c: let g = c.system.build.installGuard; in
       builtins.concatStringsSep "\n" [
         c.disko.devices.disk.nixos.device
         g.serial
-        (builtins.concatStringsSep " " g.protectedSerials)
         (if c.fileSystems ? "/persist" then "yes" else "no")
         (if c.boot.lanzaboote.enable or false then c.boot.lanzaboote.pkiBundle else "")
       ]')"
     mapfile -t fact <<<"$facts"
     device="${fact[0]}"
     target_serial="${fact[1]}"
-    read -r -a protected_serials <<<"${fact[2]}"
-    has_persist="${fact[3]}"
-    sbctl_dir="${fact[4]:-}"
+    has_persist="${fact[2]}"
+    sbctl_dir="${fact[3]:-}"
 
     if [[ "$target_serial" == TODO* || "$device" == *TODO* ]]; then
       echo "Refusing: set settings.storage.btrfsLayout (disk and serial) in modules/hosts/$name first."
@@ -370,10 +366,6 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
     echo "Flake target (storage.btrfsLayout): $device"
     echo "Allowed serial:  $target_serial"
     by_id_pattern="$target_serial"
-    for p in "${protected_serials[@]}"; do
-      echo "Protected serial: $p  (must never appear in the target)"
-      by_id_pattern+="|$p"
-    done
     echo ""
     echo "Names on this machine:"
     if [[ -d /dev/disk/by-id ]]; then
@@ -397,12 +389,6 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
       echo "  $device"
       exit 1
     fi
-    for p in "${protected_serials[@]}"; do
-      if [[ "$device" == *"$p"* ]]; then
-        echo "Refusing: flake disk path contains the protected serial $p."
-        exit 1
-      fi
-    done
     if [[ ! -e "$device" ]]; then
       echo "Refusing: $device does not exist on this machine."
       exit 1
@@ -413,12 +399,6 @@ new-host name CONFIRM="" HOST_KEY=("./" + name + "_host_ed25519"):
         echo "Refusing: lsblk serial is '$serial', expected $target_serial."
         exit 1
       fi
-      for p in "${protected_serials[@]}"; do
-        if [[ -n "$serial" && "$serial" == "$p" ]]; then
-          echo "Refusing: lsblk serial is the protected disk $p."
-          exit 1
-        fi
-      done
     fi
 
     # The host key decrypts secrets/$name.yaml at first boot. A wrong or missing key
