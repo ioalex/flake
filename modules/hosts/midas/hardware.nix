@@ -19,7 +19,6 @@
         "sd_mod"
         "rtsx_pci_sdmmc"
       ];
-      kernelModules = [ "kvm-intel" ];
     };
 
     # ThinkPad charge thresholds (thinkpad_acpi): start charging below 75%, stop at 80%.

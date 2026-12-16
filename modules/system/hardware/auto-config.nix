@@ -32,9 +32,11 @@ in
       in
       {
         includes =
-          # Room for intel/nvidia/apple aspects later
+          # Room for nvidia/apple aspects later
           lib.optionals (cpu.vendor == "amd") [ hardware.amdCpu ]
-          ++ lib.optionals (gpu.vendor == "amd") [ hardware.amdGpu ];
+          ++ lib.optionals (cpu.vendor == "intel") [ hardware.intelCpu ]
+          ++ lib.optionals (gpu.vendor == "amd") [ hardware.amdGpu ]
+          ++ lib.optionals (gpu.vendor == "intel") [ hardware.intelGpu ];
       }
     )
   ];
