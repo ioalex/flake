@@ -113,7 +113,7 @@ in
           "https://aur.archlinux.org/".insteadOf = "aur:";
           "aur@aur.archlinux.org:".pushInsteadOf = "aur:";
           "https://bitbucket.org/".insteadOf = "bb:";
-          "ssh://git@git.${vars.domain}:222/".insteadOf = "not:";
+          "ssh://git@git.${vars.domain}:222/".insteadOf = "fj:";
           "git@git.sr.ht:".insteadOf = "sh:";
           "https://git.suckless.org/".insteadOf = "suckless:";
         };
